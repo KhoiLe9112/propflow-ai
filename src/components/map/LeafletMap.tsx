@@ -353,7 +353,7 @@ export function LeafletMap({
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-line bg-sunken">
+    <div className="relative isolate z-0 h-full w-full overflow-hidden rounded-2xl border border-line bg-sunken">
       <div
         ref={containerRef}
         className="h-full w-full min-h-[420px]"
