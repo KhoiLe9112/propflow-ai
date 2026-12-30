@@ -19,6 +19,7 @@ export interface MapProviderProps {
   listings: Listing[];
   theme: "light" | "dark";
   hoveredId: string | null;
+  hoveredCardId?: string | null;
   selectedId: string | null;
   onHoverListing: (id: string | null) => void;
   onSelectListing: (id: string | null) => void;

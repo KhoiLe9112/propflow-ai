@@ -12,6 +12,7 @@ interface LeafletMapProps {
   listings: Listing[];
   theme: "light" | "dark";
   hoveredId: string | null;
+  hoveredCardId?: string | null;
   selectedId: string | null;
   onHoverListing: (id: string | null) => void;
   onSelectListing: (id: string | null) => void;
@@ -109,6 +110,7 @@ export function LeafletMap({
   listings,
   theme,
   hoveredId,
+  hoveredCardId = null,
   selectedId,
   onHoverListing,
   onSelectListing,
@@ -120,13 +122,20 @@ export function LeafletMap({
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
   const listingsRef = useRef<Listing[]>(listings);
   const activeStateRef = useRef({ hoveredId, selectedId });
+  const hoveredCardIdRef = useRef<string | null>(hoveredCardId);
   const callbacksRef = useRef({ onHoverListing, onSelectListing });
   const lastSizeRef = useRef({ width: 0, height: 0 });
+  const panTimerRef = useRef<number | null>(null);
+  const lastHoveredCardRef = useRef<{ id: string | null; done: boolean }>({
+    id: null,
+    done: false,
+  });
 
   const [tilesOffline, setTilesOffline] = useState(false);
 
   listingsRef.current = listings;
   activeStateRef.current = { hoveredId, selectedId };
+  hoveredCardIdRef.current = hoveredCardId;
   callbacksRef.current = { onHoverListing, onSelectListing };
 
   const selectedListing = useMemo(
@@ -135,6 +144,14 @@ export function LeafletMap({
   );
 
   const fitListingsBounds = useCallback((items: Listing[], animate = true) => {
+    if (panTimerRef.current !== null) {
+      window.clearTimeout(panTimerRef.current);
+      panTimerRef.current = null;
+    }
+    if (hoveredCardIdRef.current) {
+      lastHoveredCardRef.current = { id: hoveredCardIdRef.current, done: true };
+    }
+
     const map = mapRef.current;
     const container = containerRef.current;
     if (!map || !container || items.length === 0) return;
@@ -347,6 +364,66 @@ export function LeafletMap({
       marker.setZIndexOffset(isSelected ? 600 : isHovered ? 500 : 100);
     }
   }, [hoveredId, selectedId, listings]);
+
+  // Smoothly pan map to hovered buy card while strictly preserving current zoom
+  useEffect(() => {
+    if (panTimerRef.current !== null) {
+      window.clearTimeout(panTimerRef.current);
+      panTimerRef.current = null;
+    }
+
+    if (!hoveredCardId) {
+      lastHoveredCardRef.current = { id: null, done: false };
+      return;
+    }
+
+    if (lastHoveredCardRef.current.id === hoveredCardId && lastHoveredCardRef.current.done) {
+      return;
+    }
+
+    const container = containerRef.current;
+    if (!mapRef.current || !container) return;
+    if (container.clientWidth === 0 || container.clientHeight === 0) return;
+
+    const target = listings.find((l) => l.id === hoveredCardId);
+    if (!target) return;
+
+    lastHoveredCardRef.current = { id: hoveredCardId, done: false };
+
+    panTimerRef.current = window.setTimeout(() => {
+      panTimerRef.current = null;
+      const map = mapRef.current;
+      const el = containerRef.current;
+      if (!map || !el) return;
+      if (el.clientWidth === 0 || el.clientHeight === 0) return;
+
+      lastHoveredCardRef.current = { id: hoveredCardId, done: true };
+
+      const targetLatLng: L.LatLngExpression = [
+        target.coordinates.lat,
+        target.coordinates.lng,
+      ];
+      const centerPoint = map.latLngToContainerPoint(map.getCenter());
+      const targetPoint = map.latLngToContainerPoint(targetLatLng);
+      if (centerPoint.distanceTo(targetPoint) <= 8) return;
+
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+      map.panTo(
+        targetLatLng,
+        prefersReducedMotion ? { animate: false } : { animate: true, duration: 0.35 },
+      );
+    }, 110);
+
+    return () => {
+      if (panTimerRef.current !== null) {
+        window.clearTimeout(panTimerRef.current);
+        panTimerRef.current = null;
+      }
+    };
+  }, [hoveredCardId, listings]);
 
   const handleRecenter = () => {
     fitListingsBounds(listings, true);

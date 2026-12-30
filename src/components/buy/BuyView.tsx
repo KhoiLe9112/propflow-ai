@@ -98,6 +98,7 @@ export function BuyView() {
   const stickyBarRef = useRef<HTMLDivElement | null>(null);
   const [stickyBarHeight, setStickyBarHeight] = useState(148);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [showSkeleton, setShowSkeleton] = useState(false);
@@ -361,8 +362,14 @@ export function BuyView() {
                     isHighlighted={hoveredId === listing.id || selectedPinId === listing.id}
                     onToggleSave={toggleSaved}
                     onSelect={(item) => handleOpenDetails(item, false)}
-                    onMouseEnter={() => setHoveredId(listing.id)}
-                    onMouseLeave={() => setHoveredId(null)}
+                    onMouseEnter={() => {
+                      setHoveredId(listing.id);
+                      setHoveredCardId(listing.id);
+                    }}
+                    onMouseLeave={() => {
+                      setHoveredId((prev) => (prev === listing.id ? null : prev));
+                      setHoveredCardId((prev) => (prev === listing.id ? null : prev));
+                    }}
                   />
                 ))}
               </div>
@@ -386,6 +393,7 @@ export function BuyView() {
               listings={matchedListings}
               theme={theme}
               hoveredId={hoveredId}
+              hoveredCardId={hoveredCardId}
               selectedId={selectedPinId}
               onHoverListing={setHoveredId}
               onSelectListing={handleSelectPin}
