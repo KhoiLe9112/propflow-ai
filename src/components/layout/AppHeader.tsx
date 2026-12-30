@@ -49,7 +49,7 @@ export function AppHeader() {
           <DemoModeBadge className="hidden lg:inline-flex" />
         </div>
 
-        {/* Center: Primary Navigation */}
+        {/* Center: Primary Navigation (Agent CRM lives in the workspace switcher on the right) */}
         <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
           <Link
             href="/"
@@ -74,29 +74,6 @@ export function AppHeader() {
             )}
           >
             Buy
-          </Link>
-          <Link
-            href="/crm"
-            onClick={() => switchDemoRole("AGENT")}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition",
-              isCrm
-                ? "bg-sunken text-ink-primary"
-                : "text-ink-secondary hover:bg-sunken hover:text-ink-primary",
-            )}
-          >
-            <span>Agent CRM</span>
-            <span
-              className={cn(
-                "inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums-lining",
-                stats.newLeads > 0
-                  ? "bg-accent text-[var(--on-accent)]"
-                  : "bg-sunken text-ink-muted",
-              )}
-              aria-label={`${stats.newLeads} new leads`}
-            >
-              {stats.newLeads}
-            </span>
           </Link>
         </nav>
 

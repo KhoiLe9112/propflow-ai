@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, Loader2, Search, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { AIParseResult } from "@/domain/types";
 import { AI_QUERY_MAX_LENGTH } from "@/domain/validators";
 import { cn } from "@/lib/formatters";
@@ -31,6 +31,7 @@ export function AiSearchBar({
   placeholder = 'Try: "2-bedroom home under $650k with backyard"',
   className,
 }: AiSearchBarProps) {
+  const inputId = useId();
   const [value, setValue] = useState(initialValue);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +75,8 @@ export function AiSearchBar({
           aria-hidden="true"
         />
         <input
+          id={inputId}
+          name="aiSearchQuery"
           type="text"
           value={value}
           onChange={(e) => {

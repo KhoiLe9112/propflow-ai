@@ -76,9 +76,11 @@ export function FilterBar({ filters, savedCount, onChange, onClearAll }: FilterB
   );
 
   return (
-    <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+    <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible">
       {/* City */}
       <select
+        id="filter-city"
+        name="city"
         aria-label="Filter by city"
         value={filters.city ?? ""}
         onChange={(e) => onChange({ city: e.target.value || undefined })}
@@ -96,6 +98,8 @@ export function FilterBar({ filters, savedCount, onChange, onClearAll }: FilterB
 
       {/* Max Price */}
       <select
+        id="filter-max-price"
+        name="maxPrice"
         aria-label="Filter by max price"
         value={filters.maxPrice !== undefined ? String(filters.maxPrice) : ""}
         onChange={(e) =>
@@ -112,6 +116,8 @@ export function FilterBar({ filters, savedCount, onChange, onClearAll }: FilterB
 
       {/* Beds */}
       <select
+        id="filter-beds"
+        name="minBeds"
         aria-label="Filter by minimum bedrooms"
         value={filters.minBeds !== undefined ? String(filters.minBeds) : ""}
         onChange={(e) =>
@@ -128,6 +134,8 @@ export function FilterBar({ filters, savedCount, onChange, onClearAll }: FilterB
 
       {/* Baths */}
       <select
+        id="filter-baths"
+        name="minBaths"
         aria-label="Filter by minimum bathrooms"
         value={filters.minBaths !== undefined ? String(filters.minBaths) : ""}
         onChange={(e) =>
@@ -144,6 +152,8 @@ export function FilterBar({ filters, savedCount, onChange, onClearAll }: FilterB
 
       {/* Home Type */}
       <select
+        id="filter-home-type"
+        name="propertyType"
         aria-label="Filter by home type"
         value={filters.propertyTypes?.[0] ?? ""}
         onChange={(e) =>
@@ -181,6 +191,8 @@ export function FilterBar({ filters, savedCount, onChange, onClearAll }: FilterB
 
       {/* Sort */}
       <select
+        id="filter-sort"
+        name="sortBy"
         aria-label="Sort listings"
         value={filters.sortBy}
         onChange={(e) => onChange({ sortBy: e.target.value as ListingSortBy })}

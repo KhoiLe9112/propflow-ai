@@ -316,6 +316,8 @@ export function AgentCrmView() {
                   <div className="relative flex-1 sm:max-w-sm">
                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                     <input
+                      id="crm-search"
+                      name="crmSearch"
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -326,6 +328,8 @@ export function AgentCrmView() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <select
+                      id="crm-status-filter"
+                      name="statusFilter"
                       aria-label="Filter leads by status"
                       value={statusFilter}
                       onChange={(e) => setStatusFilter(e.target.value as LeadStatus | "ALL")}
@@ -339,6 +343,8 @@ export function AgentCrmView() {
                       ))}
                     </select>
                     <select
+                      id="crm-source-filter"
+                      name="sourceFilter"
                       aria-label="Filter leads by source"
                       value={sourceFilter}
                       onChange={(e) => setSourceFilter(e.target.value as LeadSource | "ALL")}
@@ -408,6 +414,8 @@ export function AgentCrmView() {
                               </td>
                               <td className="px-4 py-3.5 align-top">
                                 <select
+                                  id={`crm-lead-status-desktop-${lead.id}`}
+                                  name={`status-${lead.id}`}
                                   aria-label={`Change status for ${lead.buyerName}`}
                                   value={lead.status}
                                   onChange={(e) =>
@@ -463,6 +471,8 @@ export function AgentCrmView() {
                               {lead.preferredTimeSlot.toLowerCase()}
                             </span>
                             <select
+                              id={`crm-lead-status-mobile-${lead.id}`}
+                              name={`status-mobile-${lead.id}`}
                               aria-label={`Change status for ${lead.buyerName}`}
                               value={lead.status}
                               onChange={(e) =>

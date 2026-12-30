@@ -53,6 +53,7 @@ export function PropertyDetailModal() {
   } = useApp();
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const submittingRef = useRef(false);
   const [photoIndex, setPhotoIndex] = useState(0);
 
   // Tour form state
@@ -86,6 +87,7 @@ export function PropertyDetailModal() {
     setErrors({});
     setSubmitted(false);
     setSubmitting(false);
+    submittingRef.current = false;
     setMessage("");
     setPreferredDate(dateCards[0]?.iso ?? getFutureDateISO(1));
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -129,7 +131,7 @@ export function PropertyDetailModal() {
 
   const handleSubmitTour = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submittingRef.current || submitting) return;
 
     const validationErrors = validateLeadForm({
       buyerName,
@@ -143,6 +145,7 @@ export function PropertyDetailModal() {
       return;
     }
 
+    submittingRef.current = true;
     setErrors({});
     setSubmitting(true);
     try {
@@ -176,6 +179,7 @@ export function PropertyDetailModal() {
         tone: "error",
       });
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -489,6 +493,8 @@ export function PropertyDetailModal() {
                         ))}
                       </div>
                       <input
+                        id="tour-date"
+                        name="preferredDate"
                         type="date"
                         aria-label="Preferred tour date"
                         min={getLocalTodayISO()}
@@ -537,6 +543,7 @@ export function PropertyDetailModal() {
                       </label>
                       <input
                         id="tour-name"
+                        name="buyerName"
                         type="text"
                         value={buyerName}
                         onChange={(e) => {
@@ -559,6 +566,7 @@ export function PropertyDetailModal() {
                       </label>
                       <input
                         id="tour-email"
+                        name="buyerEmail"
                         type="email"
                         value={buyerEmail}
                         onChange={(e) => {
@@ -581,6 +589,7 @@ export function PropertyDetailModal() {
                       </label>
                       <input
                         id="tour-phone"
+                        name="buyerPhone"
                         type="tel"
                         value={buyerPhone}
                         onChange={(e) => {
@@ -603,6 +612,7 @@ export function PropertyDetailModal() {
                       </label>
                       <textarea
                         id="tour-note"
+                        name="message"
                         rows={2}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}

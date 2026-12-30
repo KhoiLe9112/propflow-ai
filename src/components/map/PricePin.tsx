@@ -1,6 +1,11 @@
 import type { Listing } from "@/domain/types";
 import { formatCompactPrice } from "@/lib/formatters";
 
+export function buildPricePinLabel(listing: Listing): string {
+  const price = formatCompactPrice(listing.price);
+  return `${price} ${listing.beds} bed ${listing.city}`;
+}
+
 export function buildPricePinHtml(
   listing: Listing,
   isHovered: boolean,
@@ -17,5 +22,6 @@ export function buildPricePinHtml(
       : "";
 
   const label = formatCompactPrice(listing.price);
-  return `<button type="button" class="${classes.join(" ")}" aria-label="${label} ${listing.beds} bed ${listing.city}">${dot}<span>${label}</span></button>`;
+  // Render a non-interactive container because Leaflet wraps divIcon markers in role="button"
+  return `<div class="${classes.join(" ")}" aria-hidden="true">${dot}<span>${label}</span></div>`;
 }

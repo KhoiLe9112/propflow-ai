@@ -335,9 +335,9 @@ export function parseNaturalLanguageQuery(rawQuery: string): AIParseResult {
       confidence: 0,
       parserMode: "RULE_BASED",
       fallbackUsed: true,
-      summary: "We couldn't detect structured filters from that phrase. Showing all listings.",
+      summary: "We couldn't detect structured filters from that phrase.",
       warnings: [
-        "We couldn't detect structured filters from that phrase. Showing all listings — try adding beds, city, or budget.",
+        "Showing all listings — try adding beds, city, or budget (e.g., \"2-bed home under $650k in Austin\").",
       ],
     };
   }
@@ -353,9 +353,9 @@ export function parseNaturalLanguageQuery(rawQuery: string): AIParseResult {
       confidence: 0,
       parserMode: "RULE_BASED",
       fallbackUsed: true,
-      summary: "We couldn't detect structured filters from that phrase. Showing all listings.",
+      summary: "We couldn't detect structured filters from that phrase.",
       warnings: [
-        "Try including details like \"3 bed house in Austin under $700k\" or \"condo with pool\".",
+        "Showing all listings — try including details like \"3 bed house in Austin under $700k\" or \"condo with pool\".",
       ],
     };
   }

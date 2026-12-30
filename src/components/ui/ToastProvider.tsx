@@ -48,7 +48,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed bottom-20 left-1/2 z-[85] flex w-[calc(100%-24px)] max-w-md -translate-x-1/2 flex-col gap-2 sm:bottom-6 sm:left-auto sm:right-6 sm:translate-x-0"
+        className="pointer-events-none fixed bottom-20 left-1/2 z-[85] flex w-[calc(100%-24px)] max-w-md -translate-x-1/2 flex-col gap-2 sm:bottom-20 sm:left-auto sm:right-5 sm:translate-x-0"
       >
         {toasts.map((toast) => {
           const tone = toast.tone ?? "info";

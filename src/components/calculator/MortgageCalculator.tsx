@@ -176,6 +176,7 @@ export function MortgageCalculator({ listing }: MortgageCalculatorProps) {
           </div>
           <input
             id="calc-down-range"
+            name="downPaymentPercent"
             type="range"
             min={0}
             max={90}
@@ -202,6 +203,7 @@ export function MortgageCalculator({ listing }: MortgageCalculatorProps) {
           </div>
           <input
             id="calc-apr-range"
+            name="interestRate"
             type="range"
             min={0}
             max={15}
@@ -248,6 +250,7 @@ export function MortgageCalculator({ listing }: MortgageCalculatorProps) {
             </label>
             <input
               id="calc-tax"
+              name="annualPropertyTax"
               type="number"
               min={0}
               step={100}
@@ -262,6 +265,7 @@ export function MortgageCalculator({ listing }: MortgageCalculatorProps) {
             </label>
             <input
               id="calc-ins"
+              name="annualInsurance"
               type="number"
               min={0}
               step={50}
