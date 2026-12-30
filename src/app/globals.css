@@ -1,0 +1,415 @@
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   PropFlow AI — Design Tokens v2.0 (Warm Editorial Marketplace DNA)
+   100% original brand styling with WCAG AA (>= 4.5:1) contrast pairs.
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+  --bg-canvas: #FFFFFF;
+  --bg-page: #F7F6F4;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-sunken: #F2F0EF;
+  --bg-header: rgba(255, 255, 255, 0.96);
+  --bg-overlay: rgba(26, 24, 22, 0.62);
+
+  --border-subtle: #EBE8E4;
+  --border-default: #E5E2DF;
+  --border-strong: #D3CFCA;
+  --border-focus: #1A1816;
+
+  --text-primary: #1A1816;
+  --text-secondary: #5C5855;
+  --text-muted: #665E55;
+  --text-inverse: #FFFFFF;
+
+  --brand-primary: #1A1816;
+  --brand-primary-hover: #332F2B;
+  --brand-primary-soft: #F2F0EF;
+  --on-primary: #FFFFFF;
+
+  --brand-accent: #C42B27;
+  --brand-accent-hover: #A6221F;
+  --brand-accent-soft: #FDF3F2;
+  --brand-accent-text: #B02521;
+  --on-accent: #FFFFFF;
+  --ai-grad-from: #C42B27;
+  --ai-grad-to: #8B2D5C;
+
+  --positive: #1B5E3A;
+  --positive-bg: #EDF7F1;
+  --positive-border: #BFE0CC;
+
+  --info: #1E4E79;
+  --info-bg: #EEF5FB;
+  --info-border: #C2DAEE;
+
+  --warning: #8A4B08;
+  --warning-bg: #FDF5E8;
+  --warning-border: #F2D4A0;
+
+  --error: #991B1B;
+  --error-bg: #FEF2F2;
+  --error-border: #FECACA;
+
+  --status-new-bg: #F2F0EF;
+  --status-new-fg: #1A1816;
+  --status-new-bd: #D3CFCA;
+  --status-new-bar: #C42B27;
+
+  --status-contacted-bg: #EEF5FB;
+  --status-contacted-fg: #1E4E79;
+  --status-contacted-bd: #C2DAEE;
+  --status-contacted-bar: #1E5C8A;
+
+  --status-scheduled-bg: #FDF5E8;
+  --status-scheduled-fg: #8A4B08;
+  --status-scheduled-bd: #F2D4A0;
+  --status-scheduled-bar: #A85F10;
+
+  --status-closed-bg: #EDF7F1;
+  --status-closed-fg: #1B5E3A;
+  --status-closed-bd: #BFE0CC;
+  --status-closed-bar: #1B5E3A;
+
+  --src-ai: #C42B27;
+  --src-chatbot: #8B2D5C;
+  --src-organic: #1A1816;
+  --src-map: #1E5C8A;
+  --src-referral: #1B5E3A;
+
+  --chart-pi: #1A1816;
+  --chart-tax: #C42B27;
+  --chart-ins: #1E5C8A;
+  --chart-hoa: #A85F10;
+  --chart-track: #EAE7E3;
+
+  --skeleton-base: #EAE7E3;
+  --skeleton-hi: #F7F6F4;
+
+  --shadow-card: 0 1px 3px rgba(26, 24, 22, 0.06), 0 1px 2px rgba(26, 24, 22, 0.04);
+  --shadow-card-hover: 0 10px 26px rgba(26, 24, 22, 0.11);
+  --shadow-search: 0 8px 28px rgba(26, 24, 22, 0.14);
+  --shadow-popover: 0 12px 32px rgba(26, 24, 22, 0.16);
+  --shadow-modal: 0 24px 64px rgba(26, 24, 22, 0.24);
+  --shadow-pin: 0 3px 10px rgba(26, 24, 22, 0.22);
+  --shadow-pin-active: 0 8px 22px rgba(26, 24, 22, 0.36);
+
+  --header-h: 64px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #121110;
+  --bg-page: #141210;
+  --bg-card: #1B1917;
+  --bg-elevated: #24211E;
+  --bg-sunken: #282421;
+  --bg-header: rgba(20, 18, 16, 0.94);
+  --bg-overlay: rgba(8, 7, 6, 0.78);
+
+  --border-subtle: #292522;
+  --border-default: #342F2B;
+  --border-strong: #4A433E;
+  --border-focus: #F5F2EE;
+
+  --text-primary: #F5F2EE;
+  --text-secondary: #D2CAC1;
+  --text-muted: #A89E93;
+  --text-inverse: #141210;
+
+  --brand-primary: #F5F2EE;
+  --brand-primary-hover: #E5E0D9;
+  --brand-primary-soft: rgba(245, 242, 238, 0.12);
+  --on-primary: #141210;
+
+  --brand-accent: #F07167;
+  --brand-accent-hover: #F69189;
+  --brand-accent-soft: rgba(240, 113, 103, 0.15);
+  --brand-accent-text: #F4847B;
+  --on-accent: #141210;
+  --ai-grad-from: #C42B27;
+  --ai-grad-to: #9E3668;
+
+  --positive: #6EE7B7;
+  --positive-bg: #14291F;
+  --positive-border: #264D3B;
+
+  --info: #93C5FD;
+  --info-bg: #172536;
+  --info-border: #2A425E;
+
+  --warning: #FCD34D;
+  --warning-bg: #2E2312;
+  --warning-border: #57401E;
+
+  --error: #FCA5A5;
+  --error-bg: #2E1616;
+  --error-border: #5B2626;
+
+  --status-new-bg: #2A2623;
+  --status-new-fg: #F0EBE5;
+  --status-new-bd: #4A433E;
+  --status-new-bar: #F07167;
+
+  --status-contacted-bg: #172536;
+  --status-contacted-fg: #93C5FD;
+  --status-contacted-bd: #2A425E;
+  --status-contacted-bar: #60A5FA;
+
+  --status-scheduled-bg: #2E2312;
+  --status-scheduled-fg: #FCD34D;
+  --status-scheduled-bd: #57401E;
+  --status-scheduled-bar: #FBBF24;
+
+  --status-closed-bg: #14291F;
+  --status-closed-fg: #6EE7B7;
+  --status-closed-bd: #264D3B;
+  --status-closed-bar: #34D399;
+
+  --src-ai: #F07167;
+  --src-chatbot: #E879A8;
+  --src-organic: #E5E0D9;
+  --src-map: #60A5FA;
+  --src-referral: #6EE7B7;
+
+  --chart-pi: #F5F2EE;
+  --chart-tax: #F07167;
+  --chart-ins: #60A5FA;
+  --chart-hoa: #FBBF24;
+  --chart-track: #2E2A27;
+
+  --skeleton-base: #282421;
+  --skeleton-hi: #35302C;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.38);
+  --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.52);
+  --shadow-search: 0 10px 30px rgba(0, 0, 0, 0.48);
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.62);
+  --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.72);
+  --shadow-pin: 0 4px 12px rgba(0, 0, 0, 0.55);
+  --shadow-pin-active: 0 8px 24px rgba(240, 113, 103, 0.35);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums-lining {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Shimmer Skeleton */
+@keyframes propflowShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.pf-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-hi) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: propflowShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes pfPanelIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pf-panel-in {
+  animation: pfPanelIn 220ms var(--ease-spring) both;
+}
+
+/* Custom Range Sliders */
+input[type="range"].pf-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--chart-track);
+  outline: none;
+}
+
+input[type="range"].pf-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--brand-primary);
+  border: 3px solid var(--bg-card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"].pf-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--brand-primary);
+  border: 3px solid var(--bg-card);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* Leaflet Custom Styling & Price Pins */
+.leaflet-container {
+  font-family: var(--font-inter), system-ui, sans-serif !important;
+  background: var(--bg-sunken) !important;
+  z-index: 1;
+}
+
+/* Dark Mode styling for free OpenStreetMap tiles (zero API key, zero watermark) */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(65%);
+}
+
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #4a433e !important;
+  border-radius: 6px 0 0 0;
+  padding: 2px 6px !important;
+}
+
+[data-theme="dark"] .leaflet-control-attribution {
+  background: rgba(20, 18, 16, 0.86) !important;
+  color: #d2cac1 !important;
+}
+
+[data-theme="dark"] .leaflet-control-attribution a {
+  color: #f4847b !important;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border-bottom-color: var(--border-default) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 32px !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--bg-sunken) !important;
+}
+
+.pf-leaflet-pin-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.pf-price-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-pin);
+  transform: translate(-50%, -100%);
+  transition: transform 150ms var(--ease-spring), background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.pf-price-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border-right: 1.5px solid var(--border-strong);
+  border-bottom: 1.5px solid var(--border-strong);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.pf-price-pin.is-active,
+.pf-price-pin:hover {
+  background: var(--brand-primary);
+  color: var(--on-primary);
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-pin-active);
+  transform: translate(-50%, -100%) scale(1.12);
+}
+
+.pf-price-pin.is-active::after,
+.pf-price-pin:hover::after {
+  border-color: var(--brand-primary);
+}
+
+.pf-price-pin.is-selected {
+  background: var(--brand-accent);
+  color: var(--on-accent);
+  border-color: var(--brand-accent);
+  box-shadow: var(--shadow-pin-active);
+  transform: translate(-50%, -100%) scale(1.14);
+}
+
+.pf-price-pin.is-selected::after {
+  border-color: var(--brand-accent);
+}
+
+.pf-price-pin .pf-pin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--positive);
+}
+
+.pf-price-pin.is-reduced .pf-pin-dot {
+  background: #a85f10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-skeleton,
+  .pf-panel-in,
+  .pf-price-pin {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Hide scrollbar on horizontal filter strips while keeping scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
