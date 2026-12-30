@@ -243,3 +243,75 @@
   - Trên mobile `390×844` ở mức zoom toàn quốc (`z=3`), 14 pin của 4 thành phố gom khá sát nhau cho tới khi zoom in hoặc chọn `City` (hành vi bình thường khi chưa bật marker clustering).
   - *Chưa kiểm chứng trong lượt này:* Live BE API HTTP status codes (`400`/`401`/`403`/`404` theo `02-openapi.yaml`) sẽ kiểm ở Phase 2 khi triển khai Spring Boot 3 + PostgreSQL; kiểm tra cuộn hết `/` ở mobile `390×844` cho ảnh lazy cuối trang (desktop `15/15` OK).
 - **Ảnh chụp bằng chứng re-verify (lưu trong workspace QA):** `reverify-home-dark-1440.png`, `reverify-buy-light-1440.png`, `reverify-buy-light-1280.png`, `reverify-buy-dark-1280.png`, `reverify-buy-offline-dark.png`, `reverify-detail-modal-dark.png`, `reverify-crm-dark-1280.png`, `reverify-mobile-buy-list-390.png`, `reverify-mobile-buy-map-390.png`.
+
+---
+
+## 7. `BUG-11` Re-verify (2026-12-30)
+
+> **Kết luận `BUG-11` Re-verify:** **`FIX NEEDED`** *(bản thân lỗi `BUG-11` desktop đã `FIXED`, nhưng phát hiện lỗi mới **`BUG-12` [P1]** rò rỉ stacking context Leaflet `z-[400..420]` đè lên `PropertyDetailModal` & `PropFlowAssist` trên mobile `< 1024px`)*  
+> **Đối tượng kiểm thử:** `D:/AntigravityTools/propflow-ai/out/` (nhánh `feat/phase1-mvp`, commit fix **`dcd05a4`**)  
+> **Môi trường kiểm thử:** Chrome DevTools thực tế (isolated context `qa-bug11-reverify`, desktop `1280×800`, `1440×900`, mobile `390×844` touch emulation) trên static HTTP server `http://127.0.0.1:4198/` (đã đóng tab và tắt server sau khi test).  
+> **Ràng buộc:** READ-ONLY đối với `src/`, `public/`, `package.json`, `D:/AntigravityTools/realtor-clone-next/` (`git diff --stat` trống).
+
+### 7.1 Kết quả kiểm chứng `BUG-11`
+
+| Hạng mục | Kết quả | Bằng chứng kiểm chứng trực tiếp |
+|---|---|---|
+| **Desktop `1280×800` (`Ballard Cedar Craftsman`) — `Ask Assist`** | **PASS** | `modalZ: "70"`, `drawerZ: "80"`. `elementFromPoint` cả 5 điểm (`center (1055,490)`, 4 góc inset) đều **`insideDrawer: true, insideModal: false, insideLeaflet: false`**. Trên pill Leaflet `z-[400]` (`715,218`): `insideModal: true, insidePill: false` (do wrapper `lg:sticky` tạo stacking context). Ảnh: `bug11-desktop-1280.png`. |
+| **Desktop `1440×900` — `Ask Assist`** | **PASS** | `modalZ: "70"`, `drawerZ: "80"`. `elementFromPoint` cả 5 điểm trong drawer đều **`insideDrawer: true`**, trên pill Leaflet `z-[400]` trả `insideModal: true, insidePill: false`. Ảnh: `bug11-desktop-1440.png`. |
+| **Khóa `ArrowRight`/`ArrowLeft` khi drawer mở** | **PASS** | Khi `assistOpen === true`, nhấn `ArrowRight`/`ArrowLeft` giữ nguyên **`1 / 4`**. Sau khi `Escape` đóng drawer, nhấn `ArrowRight` đổi bình thường sang **`2 / 4`**. |
+| **Ưu tiên `Escape` 2 bước** | **PASS** | `Escape` lần 1: **`modalOpen: true, drawerOpen: false, fabOpen: true`**. `Escape` lần 2: **`modalOpen: false, drawerOpen: false`**. |
+| **E2E `Analyze this home` (trên modal)** | **PASS** | Trả đúng dữ liệu `Ballard Cedar Craftsman with Garden (Seattle, WA) — $815,000`, `~$4,903/mo (P&I $4,121 + tax/ins/HOA)`, `$400/sqft (5.7% below the Seattle average ($424/sqft))`, `No HOA ($0/mo)`, `Est. tax $7,800/yr`. |
+| **E2E `Apply filters in Buy` (trên modal)** | **PASS** | Chip `Find homes` → bấm `Apply filters in Buy` đóng gọn cả modal lẫn drawer (`modalOpen: false, drawerOpen: false`) và lọc `/buy` còn **`1 home matches your search`**. |
+| **E2E `Schedule a tour` → Toast `View in Agent CRM →`** | **PASS** | Submit hợp lệ tạo lead **`source: "AI_CHATBOT"`** (`leadCount: 8→9→10`, `buyerEmail: "qa.bug11nav@example.com"`). Toast **`z-[85]`** hiện nổi trên drawer `z-[80]`; bấm **`View in Agent CRM →`** (lưu ý: nút này nằm trên **Toast**, không nằm trong drawer) điều hướng sang `/crm` và đóng gọn cả modal lẫn drawer (`modalOpen: false, drawerOpen: false`). |
+| **Mobile `390×844` — nút `Ask Assist` trong header modal** | **PASS** | Nút icon tròn **`36×36`**, `aria-label="Ask PropFlow Assist about this home"`, text label `display: none`, `headerOverflow: false`, thẳng hàng `Save home` (`296..332`) & `Close` (`338..374`). |
+| **Mobile `390×844` — mở drawer chồng trên `/buy` `Map view`** | **FAIL (`BUG-12`)** | Khi mở từ `Map view` đang có selected pin preview card: `center`, `topLeft`, `topRight` trúng drawer, nhưng **`bottomLeft (32,812)` & `bottomRight (358,812)` bị preview card `z-[420]` đè lên (`insideDrawer: false, insidePreview: true`)** và **`atPill (54,282)` bị pill `14 homes`/`Fit bounds` `z-[400]` đè lên chữ `PropFlow Assist` (`insideDrawer: false, insidePill: true`)**. Ảnh: `bug11-mobile-modal-leak-390.png`, `bug11-mobile-drawer-390.png`. |
+| **Ma trận `z-index` toàn app** | **FAIL (`BUG-12`)** | Thứ tự overlay gốc đúng: `header (40) < FAB (55) < PropertyDetailModal (70) < ConfirmModal (75) < PropFlowAssist drawer (80) < ToastProvider (85)`. **Tuy nhiên** `LeafletMap` không có stacking context cô lập (`isolate` / `z-0`) và wrapper trên mobile `< lg` dùng `position: static; z-index: auto` → các lớp nội bộ Leaflet **`z-[400]`, `z-[405]`, `z-[420]`** thoát ra ngoài đè cả modal, drawer lẫn toast! |
+| **Console runtime & DevTools `[issue]`** | **PASS** | **`0` console message / error / warning / DevTools issue**. |
+
+### 7.2 Bug mới phát hiện (lọt từ Gate 2)
+
+#### `BUG-12` [P1] — Mobile / tablet `< 1024px`: overlay nội bộ Leaflet (`z-[400]`, `z-[405]`, `z-[420]`) đè lên `PropertyDetailModal`, `PropFlowAssist` drawer & `ToastProvider`
+- **File:** `src/components/map/LeafletMap.tsx:356` (và `src/components/buy/BuyView.tsx:378`)
+- **Nguyên nhân gốc:** Trên desktop `>= 1024px`, wrapper ở `BuyView.tsx` có `lg:sticky` nên trình duyệt vô tình tạo stacking context giữ `z-[400..420]` nằm trong cột map. Trên mobile/tablet `< 1024px`, wrapper rơi về `position: static; z-index: auto` và container gốc của `LeafletMap.tsx` chỉ có `relative overflow-hidden` (không có `z-0` hay `isolate`), nên các overlay `z-[400]` (`14 homes` / `Fit bounds`), `z-[405]` (banner offline) và `z-[420]` (preview card của pin đang chọn) tham gia thẳng root stacking context và đè lên `PropertyDetailModal (70)`, `PropFlowAssist (80)` và `ToastProvider (85)`.
+- **Bước tái hiện:**
+  1. Mở `/buy` ở viewport mobile `390×844` (hoặc tablet `< 1024px`).
+  2. Chuyển sang `Map view`, bấm 1 pin giá để hiện preview card (`z-[420]`).
+  3. Bấm `View Details` mở `PropertyDetailModal` (`z-[70]`), sau đó bấm nút icon `Ask Assist` mở `PropFlowAssist` (`z-[80]`).
+- **Thực tế:** `14 homes`/`Fit bounds` đè lên ảnh gallery (trong modal) và đè lên tiêu đề `"PropFlow Assist"` (trong drawer); preview card `$540,000` che mất khu vực thông số modal và che kín ô nhập chat của `PropFlowAssist`.
+- **Mong đợi:** Toàn bộ overlay Leaflet chỉ nằm bên trong khung bản đồ (`< header 40 < FAB 55 < Modal 70 < Confirm 75 < Drawer 80 < Toast 85`).
+- **Gợi ý fix (1 dòng):** Thêm **`isolate z-0`** vào container gốc của `LeafletMap.tsx` line 356 (`<div className="relative isolate z-0 h-full w-full overflow-hidden rounded-2xl border border-line bg-sunken">`) — có thể kèm `isolate z-0` ở wrapper cột map trong `BuyView.tsx` để chắc chắn mọi breakpoint.
+- **Bằng chứng ảnh chụp (workspace QA):** `bug11-desktop-1280.png`, `bug11-desktop-1440.png`, `bug11-mobile-modal-leak-390.png`, `bug11-mobile-drawer-390.png`.
+
+### 7.3 Phần chưa kiểm chứng
+- Chưa kiểm lại cổng `127.0.0.1:4173` của Garu (khi bắt đầu lượt QA này cổng `4173` đang đóng, đã chạy độc lập trên cổng tạm `4198` và tắt sau khi xong).
+- Chưa test thêm biến thể tablet `768×1024` trực tiếp (nhưng cùng breakpoint `< lg` nên sẽ được fix đồng thời khi thêm `isolate z-0`).
+- Chưa test offline banner `z-[405]` chồng dưới modal trên mobile (cùng nguyên nhân gốc `BUG-12`).
+
+---
+
+## 8. `BUG-12` Re-verify (2026-12-30)
+
+> **Kết luận `BUG-12` Re-verify (+ chốt `BUG-11`):** **`GO`**  
+> **Đối tượng kiểm thử:** `D:/AntigravityTools/propflow-ai/out/` (nhánh `feat/phase1-mvp`, commit fix **`1a15572`** trên nền `dcd05a4`)  
+> **Môi trường kiểm thử:** Chrome DevTools thực tế (isolated context `qa-bug12-reverify`, mobile `390×844` touch DPR 2, tablet `768×1024` touch DPR 2, desktop `1280×800`) trên static HTTP server tạm `http://127.0.0.1:4196/` (đã đóng tab test và tắt server sau khi xong).  
+> **Ràng buộc:** READ-ONLY với `src/`, `public/`, `package.json`, `D:/AntigravityTools/realtor-clone-next/` (`git diff --stat` trống). Chưa commit git.
+
+### 8.1 Kết quả kiểm chứng trực tiếp (`elementFromPoint` + ảnh chụp)
+
+| Hạng mục | Kết quả | Bằng chứng kiểm chứng trực tiếp |
+|---|---|---|
+| **Mobile `390×844` — Stacking context gốc `LeafletMap`** | **PASS** | `rootClass`: `relative isolate z-0 ...`, `isolation: "isolate"`, `zIndex: "0"`, `position: "relative"`; wrapper `< lg`: `position: "static"`, `zIndex: "auto"`. `6/6` tiles, `14` pins hiển thị đầy đủ. |
+| **Mobile `390×844` — `PropertyDetailModal` (`z-[70]`) chồng lên map có preview card** | **PASS** | Cả **6/6 điểm** (`pillHomes (65,285)`, `fitBounds (184,285)`, `previewCenter (195,760)`, `previewBL (45,810)`, `previewBR (345,810)`, `modalCenter (195,422)`) trả **`insideModal: true, insideMap: false`**. Ảnh: `bug12-mobile-modal-390.png`. |
+| **Mobile `390×844` — `PropFlowAssist` drawer (`z-[80]`) chồng lên modal + map** | **PASS** | Nút icon `Ask Assist` **`36×36`** (`headerOverflow: false`, thẳng hàng `Save home` & `Close`). Cả **7/7 điểm** (`pillHomes`, `fitBounds`, `previewCenter`, `previewBL` → trúng `INPUT`, `previewBR` → trúng send `BUTTON`, `chatInput`, `drawerCenter`) trả **`insideDrawer: true, insideModal: false, insideMap: false`**. Ảnh: `bug12-mobile-drawer-390.png`. |
+| **Mobile `390×844` — `ToastProvider` (`z-[85]`) sau khi gửi form tour** | **PASS** | Submit `QA Bug12 Mobile` / `qa.bug12@example.com` tạo toast `z-[85]` (`"Lead sent to Agent CRM (Source: AI Chatbot)"` + nút `View in Agent CRM →`). `elementFromPoint` tại tâm `(195,696)` và góc trên trái `(24,640)` đều trả **`insideToast: true, insideDrawer: false, insideModal: false, insideMap: false`**. Ảnh: `bug12-mobile-toast-390.png`. |
+| **Mobile `390×844` — Offline banner `z-[405]`** | **PASS** | Khi `Offline`: banner `"Map tiles unavailable offline — pins remain interactive"` (`z-[405]`) hiện rõ trên map (ảnh: `bug12-mobile-offline-map-390.png`). Khi mở `PropertyDetailModal`: `(173,337)` trả **`insideModal: true, insideBanner: false, insideMap: false`**. Khi mở `PropFlowAssist`: `(173,337)` & `(45,337)` đều trả **`insideDrawer: true, insideBanner: false, insideMap: false`** (ảnh: `bug12-mobile-offline-drawer-390.png`). Khi online lại (`navigator.onLine === true`): **`bannerVisible: false`** (tự ẩn). |
+| **Tablet `768×1024` (touch, `< lg`) — Modal & Drawer chồng map** | **PASS** | `wrapperPosition: "static"`, `isolation: "isolate"`, `zIndex: "0"`. Mở modal: `pillHomes (68,329)`, `fitBounds (188,329)`, `previewCenter (384,984)`, `previewTopLeft (180,935)` đều **`insideModal: true, insideMap: false`** *(lưu ý điểm `(588,1032)` nằm ngoài viewport cao `1024px`)*. Mở drawer (`x:368, y:424, w:380, h:580`): `previewCenter`, `previewTopRightInDrawer`, `drawerCenter` → **`insideDrawer: true, insideMap: false`**; `pillHomes`, `fitBounds`, `previewBottomInViewport (580,1008)` → **`insideModal: true, insideMap: false`**. Ảnh: `bug12-tablet-modal-768.png`, `bug12-tablet-drawer-768.png`. |
+| **Desktop `1280×800` — Spot-check `lg:sticky`, preview, attribution, `Ask Assist`, `Escape`** | **PASS** | `wrapperPosition: "sticky"`, `isolation: "isolate"`, `zIndex: "0"`. Cuộn `scrollY: 831`: `mapTop` giữ `205 → 201` (`stickyOk: true`). Preview card rõ, attribution `"© OpenStreetMap contributors"` thoáng (`bottom: 779`). Mở modal + drawer: `drawerCenterHit` (`insideDrawer: true, insideMap: false`), `pillHit` (`insideModal: true, insideMap: false`). `Escape` lần 1: `modalOpen: true, drawerOpen: false`; `Escape` lần 2: `modalOpen: false, drawerOpen: false`. Ảnh: `bug12-desktop-1280.png`, `bug12-desktop-sticky-1280.png`. |
+| **Console runtime & DevTools `[issue]`** | **PASS** | **`0` console message / error / warning / DevTools `[issue]`**. |
+
+### 8.2 Tổng kết trạng thái bug
+- **`BUG-11` [P1] (`PropFlowAssist` drawer `z-[80]`, khóa `←`/`→`, `Escape` 2 bước, nút icon mobile):** **`FIXED`** (xác nhận trên desktop `1280×800`, tablet `768×1024`, mobile `390×844`).
+- **`BUG-12` [P1] (`LeafletMap` stacking context `isolate z-0` cô lập `z-[400]`/`z-[405]`/`z-[420]`):** **`FIXED`** (xác nhận không còn rò rỉ overlay Leaflet trên mobile `390×844`, tablet `768×1024` và desktop `1280×800`).
+- **Ảnh chụp bằng chứng (workspace QA):** `bug12-mobile-modal-390.png`, `bug12-mobile-drawer-390.png`, `bug12-mobile-toast-390.png`, `bug12-mobile-offline-map-390.png`, `bug12-mobile-offline-drawer-390.png`, `bug12-tablet-modal-768.png`, `bug12-tablet-drawer-768.png`, `bug12-desktop-1280.png`, `bug12-desktop-sticky-1280.png`.
+- **Chưa kiểm chứng trong lượt này:** Cổng `127.0.0.1:4173` của Garu (không đụng tab người dùng; kiểm độc lập trực tiếp trên bản build `out/` mới qua cổng tạm `4196`).
