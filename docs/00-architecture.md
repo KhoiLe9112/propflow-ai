@@ -1,7 +1,7 @@
 # PropFlow AI — Kiến trúc Tổng thể & Quy ước Kỹ thuật
 
-> **Trạng thái tài liệu:** **Phase 1 Dev APPROVED (30/12/2026)** — Garu đã chốt toàn bộ kiến trúc, UI v2.0, phân quyền Demo Mode (`AuthContext`/`RoleGuard`), `PropFlow Assist` 3 tác vụ rule-based, bản đồ **`Leaflet + OpenStreetMap / CARTO`** và duyệt chuyển sang Phase 1 Dev (không đụng `src/` trong bước cập nhật tài liệu này).  
-> **Phiên bản:** `v1.3.0` · **Ngày:** 2026-12-30 · **Tác giả:** Đệ PM-BA  
+> **Trạng thái tài liệu:** **Phase 1 Dev APPROVED (30/12/2026)** — đã đồng bộ **`v1.3.1`** theo code chạy thực tế & QA Phase 1 (`OpenStreetMap` trực tiếp + CSS Dark Mode filter, giữ `MapProvider` pluggable cho CARTO có key / Google Maps Phase 2).  
+> **Phiên bản:** `v1.3.1` · **Ngày:** 2026-12-30 · **Tác giả:** Đệ PM-BA  
 > **Mục tiêu:** Xây dựng sản phẩm portfolio gốc **PropFlow AI** trên **khung layout & component chủ đạo kế thừa từ `realtor-clone-next`**, đảm bảo 100% thương hiệu, font, ảnh và dữ liệu sạch bản quyền khi deploy công khai đi bid job freelance tiếng Anh trên **Upwork, Freelancer và LinkedIn**.
 
 > [!IMPORTANT]
@@ -9,7 +9,7 @@
 > - **UI v2.0:** Duyệt bản thiết kế warm-editorial bám template **`D:/AntigravityTools/realtor-clone-next`** (Next.js 15 App Router + React 19 + TypeScript/pure React JSX, `output: "export"`).  
 > - **Phân quyền (Phương án A):** Phase 1 dùng **Demo Mode 1-click** (`Buyer ↔ Agent CRM`, không login, gắn nhãn `Demo Mode`, lưu `localStorage`), kèm **interface `AuthContext` / `RoleGuard` tách sẵn** để Phase 2 cắm **Spring Security + JWT (`ROLE_BUYER` / `ROLE_AGENT` / `ROLE_ADMIN`)** mà không viết lại UI.  
 > - **`PropFlow Assist` (Chatbot tư vấn MVP):** **3 tác vụ rule-based** ($0 phí API, không gọi LLM): (1) tìm nhà tự nhiên → `/buy`, (2) tư vấn nhanh căn đang xem (mortgage, giá/sqft so với trung bình khu vực, tiện ích), (3) thu lead trong chat với source **`AI_CHATBOT`**. Phase 2 mới cắm **LLM API + Function Calling** ở Backend (ẩn API key + rate-limit).  
-> - **Bản đồ MVP (Cập nhật 30/12/2026):** **`Leaflet + OpenStreetMap / CARTO`** ($0, không cần thẻ thanh toán hay API key; dynamic client-only `ssr: false` tương thích Next.js `output: "export"`). Light tiles = **CARTO Positron**, Dark tiles = **CARTO Dark Matter**, hiển thị attribution bắt buộc **`© OpenStreetMap contributors © CARTO`**. Tách lớp **`src/components/map/` (`MapProvider.tsx`, `LeafletMap.tsx`, `PricePin.tsx`)** để có thể cắm **Google Maps JS API** qua `.env` sau này mà không sửa `/buy`.  
+> - **Bản đồ MVP (Cập nhật `v1.3.1` — 30/12/2026):** **`Leaflet + OpenStreetMap` trực tiếp (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`)** ($0, 0 API key, 0 watermark; dynamic client-only `ssr: false` tương thích Next.js `output: "export"`). Light Mode dùng tile OSM gốc; Dark Mode áp dụng **CSS Dark Mode filter** (`invert` / `hue-rotate` / `brightness` mượt khi `data-theme="dark"`). Attribution bắt buộc **`© OpenStreetMap contributors`** (bố trí thoáng, không bị FAB `PropFlow Assist` che — xem `BUG-08` QA Phase 1). *(Lý do đổi từ CARTO: endpoint công khai của CARTO hiện trả watermark `API KEY REQUIRED carto.com/basemaps/apikey` phát hiện 30/12/2026).* Vẫn giữ lớp trừu tượng **`src/components/map/` (`MapProvider.tsx`, `LeafletMap.tsx`, `PricePin.tsx`)** để cắm **CARTO có API key** hoặc **Google Maps JS API** qua `.env` ở Phase 2 mà không sửa `/buy`.  
 > - **Deploy Phase 1:** **Vercel Hobby** miễn phí (bắt buộc thay ảnh/font/địa chỉ sang tài sản sạch bản quyền trước khi deploy public đi bid job).  
 > - **Backend Phase 2:** **Spring Boot 3 + PostgreSQL + Docker Compose**.  
 > - **Ràng buộc:** Thư mục `realtor-clone-next/` chỉ đọc (**READ-ONLY**). **`Đệ PM-BA` chỉ cập nhật `00-architecture.md` & PRD, không đụng `02-openapi.yaml`, `03-*`, `src/` hay git repo** trong khi `Đệ Dev` triển khai song song.
@@ -60,7 +60,7 @@ Bảng đối chiếu dựa trên khảo sát trực tiếp (read-only) cấu tr
 | **REPLACE** | Dữ liệu tĩnh (`buyListings.ts`, `buyFilters.ts`, `detailProperty.ts`, `detailGallery.ts`, `homeData.ts`, `searchTabs.ts`) | → `src/data/seedListings.ts` & `seedLeads.ts` | 12–16 căn nhà Mỹ giả lập + 6–8 leads sạch, tách khỏi UI qua `services/adapters/`. |
 | **REPLACE** | Ảnh trong `public/assets/images/` (215 files từ template) | → **Ảnh bản quyền mở** (`public/images/listings/`) | Preview Gate 1 có thể tham chiếu tạm; **bắt buộc swap sang Unsplash/Pexels/AI sạch trước khi deploy công khai đi bid job**. |
 | **ADD** | **AI Natural-Language Search Bar + Removable Chips** | Thêm mới trên Hero `/` và thanh lọc `/buy` | Rule-based deterministic parser (swap price, fallback cảnh báo, chips xóa từng mục) + hook cắm LLM API Phase 2. |
-| **ADD** | **Interactive Map Split-Screen (`Leaflet + OpenStreetMap / CARTO`)** đồng bộ hover 2 chiều | Thêm mới trong `/buy` qua lớp `src/components/map/` | Dynamic client-only (`ssr: false`), Positron (Light) / Dark Matter (Dark), `fitBounds`, hover/focus `ListingCard` ↔ `PricePin`, offline tile fallback; tách `MapProvider` sẵn sàng cắm Google Maps JS API qua `.env`. Mobile `390px` chuyển `List view` / `Map view`. |
+| **ADD** | **Interactive Map Split-Screen (`Leaflet + OpenStreetMap` trực tiếp)** đồng bộ hover 2 chiều | Thêm mới trong `/buy` qua lớp `src/components/map/` | Dynamic client-only (`ssr: false`), `tile.openstreetmap.org` ($0, 0 API key, 0 watermark) + CSS Dark Mode filter (`data-theme="dark"`), `fitBounds`, hover/focus `ListingCard` ↔ `PricePin`, banner fallback offline khi `tileerror` (`BUG-04`) và attribution không bị FAB che (`BUG-08`); tách `MapProvider` sẵn sàng cắm CARTO (có key) / Google Maps JS API qua `.env`. Mobile `390px` chuyển `List view` / `Map view`. |
 | **ADD** | **Mortgage Calculator** (slider + chart real-time) | Thêm mới trong `PropertyDetailModal` | `Down Payment` 0–90%, `APR` 0–15%, `Loan Term`, `HOA`, `Tax`, `Insurance` + form `Request a Tour`. |
 | **ADD** | **1-Click `Buyer ↔ Agent CRM` Toggle (`Demo Mode`) + `AuthContext`/`RoleGuard` stub** | Thêm mới trên Header + view/route CRM | Không yêu cầu đăng nhập (gắn nhãn `Demo Mode`); tách sẵn `AuthContext` / `RoleGuard` chờ Phase 2 JWT RBAC. 4 KPI tiles, pipeline `New/Contacted/Scheduled/Closed`, biểu đồ nguồn lead (có `AI_CHATBOT`), `localStorage` adapter & `Reset Demo Data`. |
 | **ADD** | **Light / Dark Mode Toggle** | Thêm mới trên Header (mọi route) | Lưu `propflow_theme` vào `localStorage`, tuân theo `prefers-color-scheme`, contrast ≥ `4.5:1`. |
@@ -71,7 +71,7 @@ Bảng đối chiếu dựa trên khảo sát trực tiếp (read-only) cấu tr
 ## 3. Kiến trúc Đã Chốt ở Gate 1 (Lộ trình 2 Pha)
 
 > [!IMPORTANT]
-> **Đã chốt bởi Garu (30/12/2026):** Triển khai theo **lộ trình 2 pha** — Phase 1 deploy demo miễn phí nhanh trên **Vercel Hobby** (mock/`localStorage`, Demo Mode, rule-based `PropFlow Assist`, bản đồ **`Leaflet + OpenStreetMap / CARTO`**), Phase 2 nâng cấp **Spring Boot 3 + PostgreSQL + Docker Compose + Spring Security/JWT + LLM Function Calling** mà không sửa UI components.
+> **Đã chốt bởi Garu (30/12/2026):** Triển khai theo **lộ trình 2 pha** — Phase 1 deploy demo miễn phí nhanh trên **Vercel Hobby** (mock/`localStorage`, Demo Mode, rule-based `PropFlow Assist`, bản đồ **`Leaflet + OpenStreetMap` trực tiếp + CSS Dark Mode filter**), Phase 2 nâng cấp **Spring Boot 3 + PostgreSQL + Docker Compose + Spring Security/JWT + LLM Function Calling** mà không sửa UI components.
 
 | Tầng | Phase 1 — Demo Portfolio (ĐÃ CHỐT) | Phase 2 — Production / Java Job Showcase (ĐÃ CHỐT LỘ TRÌNH) |
 |---|---|---|
@@ -82,7 +82,7 @@ Bảng đối chiếu dựa trên khảo sát trực tiếp (read-only) cấu tr
 | **Data Access Layer** | `MockListingAdapter`, `MockLeadAdapter`, `RuleBasedAiSearchAdapter`, `RuleBasedAssistService` | `HttpListingAdapter`, `HttpLeadAdapter`, `HttpAiSearchAdapter` gọi REST API theo `02-openapi.yaml` |
 | **Backend & DB** | Không bắt buộc (zero-cost deploy trên Vercel Hobby) | **Spring Boot 3 + PostgreSQL + Docker Compose** |
 | **AI Search & `PropFlow Assist`** | Client-side **3 tác vụ rule-based** ($0 phí API, zero latency): (1) tìm nhà tự nhiên → `/buy`, (2) tư vấn nhanh căn đang xem, (3) thu lead **`AI_CHATBOT`** trong chat | Endpoint `POST /api/v1/search/ai-parse` & assist backend gọi **LLM API + Function Calling** (giấu API key, rate-limit, fallback về rule-based) |
-| **Interactive Map** | **`Leaflet + OpenStreetMap / CARTO`** ($0, không API key/thẻ; dynamic `ssr: false` cho static export; Light = **CARTO Positron**, Dark = **CARTO Dark Matter**; attribution `© OpenStreetMap contributors © CARTO`; tách `MapProvider.tsx` / `LeafletMap.tsx` / `PricePin.tsx`) | Có thể cắm **Google Maps JS API** (qua biến `.env`, vd. `NEXT_PUBLIC_MAP_PROVIDER=google`) trong `MapProvider` mà không sửa màn `/buy` |
+| **Interactive Map** | **`Leaflet + OpenStreetMap` trực tiếp** (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, $0, 0 API key, 0 watermark; dynamic `ssr: false` cho static export; Dark Mode dùng **CSS filter** `brightness/invert/hue-rotate` khi `data-theme="dark"`; attribution `© OpenStreetMap contributors`; banner fallback khi `tileerror` (`BUG-04`)). *(CARTO public hiện trả watermark `API KEY REQUIRED`)* | Giữ lớp trừu tượng **`MapProvider`** (`src/components/map/`) để cắm **CARTO có API key** hoặc **Google Maps JS API** qua `.env` (vd. `NEXT_PUBLIC_MAP_PROVIDER=carto|google`) mà không sửa màn `/buy` |
 | **Hosting Demo** | **Vercel Hobby** miễn phí (bắt buộc thay ảnh/font/địa chỉ sạch bản quyền trước khi public) | FE (Vercel) + BE/DB (Docker/VPS/Render/Railway) |
 
 ### Sơ đồ Kiến trúc Hướng Adapter (Adapter-Ready)
@@ -126,7 +126,7 @@ flowchart LR
 
 ## 4. Cấu trúc Thư mục Dự kiến (Refactor từ `realtor-clone-next`)
 
-> Ghi chú: `src/components/map/` là thiết kế trừu tượng hóa bắt buộc cho bản đồ MVP **`Leaflet + OpenStreetMap / CARTO`** (đảm bảo đổi sang **Google Maps JS API** chỉ cần cập nhật biến `.env` và adapter provider, không chạm tới `/buy`). Thư mục `realtor-clone-next/` luôn giữ **READ-ONLY**.
+> Ghi chú: `src/components/map/` là thiết kế trừu tượng hóa bắt buộc cho bản đồ MVP **`Leaflet + OpenStreetMap` trực tiếp** (`tile.openstreetmap.org` + CSS Dark Mode filter, do CARTO public trả watermark `API KEY REQUIRED`), đảm bảo đổi sang **CARTO (có key)** hoặc **Google Maps JS API** chỉ cần cập nhật biến `.env` và adapter provider, không chạm tới `/buy`. Thư mục `realtor-clone-next/` luôn giữ **READ-ONLY**.
 
 ```text
 propflow-ai/
@@ -159,9 +159,9 @@ propflow-ai/
 │   │   ├── layout/                 # PageShell (từ template), ModeToggle (Buyer ↔ Agent CRM), ThemeToggle
 │   │   ├── home/                   # (Refactor từ template) HomeHeader, HomeSections, HomeFooter (bỏ ads/MobileBanner/seoLinks)
 │   │   ├── buy/                    # (Refactor từ template) BuyHeader, BuyListingContent, BuyFooter
-│   │   ├── map/                    # (Add - Map Abstraction) Leaflet + OpenStreetMap / CARTO (`ssr: false`)
-│   │   │   ├── MapProvider.tsx     # Chọn provider theo env (`leaflet` mặc định | `google` Phase 2)
-│   │   │   ├── LeafletMap.tsx      # Dynamic client-only map, CARTO Positron/Dark Matter tiles, fitBounds, attribution, offline fallback
+│   │   ├── map/                    # (Add - Map Abstraction) Leaflet + OpenStreetMap direct (`ssr: false`)
+│   │   │   ├── MapProvider.tsx     # Chọn provider theo env (`leaflet` OSM mặc định | `carto` có key | `google` Phase 2)
+│   │   │   ├── LeafletMap.tsx      # Dynamic client-only map, tile.openstreetmap.org + CSS Dark Mode filter, fitBounds, attribution thoáng (BUG-08), offline fallback `tileerror` (BUG-04)
 │   │   │   └── PricePin.tsx        # Pin giá đồng bộ hover/focus/click 2 chiều với ListingCard
 │   │   ├── detail/                 # (Refactor từ template) PropertyDetailModal (no-reload), DetailGallery, RequestTourForm
 │   │   ├── search/                 # (Add) AiSearchBar, FilterChips, FilterBar
@@ -293,7 +293,7 @@ flowchart LR
   G2 --> DEP["Deploy Demo\n& Portfolio Showcase"]
 ```
 
-- **Gate 1 (ĐÃ DUYỆT 30/12/2026) → Phase 1 Dev APPROVED (30/12/2026):** Đã khóa `00-architecture.md` (v1.3.0), `01-prd/propflow-ai-mvp.md` (v1.3.0), `02-openapi.yaml` (PM-BA) + `03-design-tokens.json`, `03-ui-spec.md`, `03-ui-preview.html` v2.0 (UI). **Đã cập nhật Map MVP sang `Leaflet + OpenStreetMap / CARTO`** (tách `MapProvider`). Lưu ý `02-openapi.yaml` và `03-*` giữ nguyên không chỉnh sửa ở lần chốt map này (`03-ui-preview.html` là prototype Gate 1 cũ dùng bản đồ SVG/CSS; bản app thật ở `src/` bám theo `Leaflet + OpenStreetMap / CARTO`).
+- **Gate 1 (ĐÃ DUYỆT 30/12/2026) → Phase 1 Dev & Đồng bộ `v1.3.1` (30/12/2026):** Đã khóa `00-architecture.md` (`v1.3.1`), `01-prd/propflow-ai-mvp.md` (`v1.3.1`), `02-openapi.yaml` (PM-BA) + `03-design-tokens.json`, `03-ui-spec.md`, `03-ui-preview.html` v2.0 (UI). **Cập nhật `v1.3.1`:** đồng bộ tile mặc định Phase 1 sang **`OpenStreetMap` trực tiếp (`tile.openstreetmap.org`) + CSS Dark Mode filter** (do CARTO public hiện trả watermark `API KEY REQUIRED`), giữ `MapProvider` pluggable cho CARTO có key / Google Maps Phase 2. Lưu ý `02-openapi.yaml` và `03-*` giữ nguyên không chỉnh sửa ở lần cập nhật này (`03-ui-preview.html` là prototype Gate 1 cũ dùng bản đồ SVG/CSS; bản app thật ở `src/` bám theo `Leaflet + OpenStreetMap` trực tiếp).
 - **Dev (ĐANG TRIỂN KHAI):** Tuân thủ OpenAPI contract, không hardcoded secrets, giữ tách lớp adapter dữ liệu (`services/adapters/`) và adapter bản đồ (`components/map/`). Triển khai trên nhánh `feat/phase1-mvp` (theo `feat/dev-*`).
 - **QA + Code Review:** `Đệ QA` chạy kiểm tra toàn bộ AC (`AC-*`), responsive `390px`, Light/Dark mode, biên dữ liệu; kèm bằng chứng screenshot/log.
 - **Gate 2:** `Đệ PM-BA` chỉ duyệt merge vào `main` khi đủ:
