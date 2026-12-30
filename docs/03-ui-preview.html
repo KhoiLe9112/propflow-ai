@@ -1,0 +1,4489 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PropFlow AI — Real Estate Marketplace & Agent CRM Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       PROPFLOW AI — Design Tokens v2.0 (Warm Editorial Marketplace DNA)
+       Adapted from realtor-clone-next (read-only reference)
+       ====================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg-canvas: #FFFFFF;
+      --bg-page: #F7F6F4;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #FFFFFF;
+      --bg-sunken: #F2F0EF;
+      --bg-header: rgba(255, 255, 255, 0.96);
+      --bg-overlay: rgba(26, 24, 22, 0.62);
+
+      --border-subtle: #EBE8E4;
+      --border-default: #E5E2DF;
+      --border-strong: #D3CFCA;
+      --border-focus: #1A1816;
+
+      --text-primary: #1A1816;
+      --text-secondary: #5C5855;
+      --text-muted: #665E55;
+      --text-inverse: #FFFFFF;
+
+      --brand-primary: #1A1816;
+      --brand-primary-hover: #332F2B;
+      --brand-primary-soft: #F2F0EF;
+      --on-primary: #FFFFFF;
+
+      /* Warm Terracotta-Crimson (shifted from Realtor.com #D92228) */
+      --brand-accent: #C42B27;
+      --brand-accent-hover: #A6221F;
+      --brand-accent-soft: #FDF3F2;
+      --brand-accent-text: #B02521;
+      --on-accent: #FFFFFF;
+      --ai-grad-from: #C42B27;
+      --ai-grad-to: #8B2D5C;
+
+      --positive: #1B5E3A;
+      --positive-bg: #EDF7F1;
+      --positive-border: #BFE0CC;
+
+      --info: #1E4E79;
+      --info-bg: #EEF5FB;
+      --info-border: #C2DAEE;
+
+      --warning: #8A4B08;
+      --warning-bg: #FDF5E8;
+      --warning-border: #F2D4A0;
+
+      --error: #991B1B;
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+
+      --status-new-bg: #F2F0EF;
+      --status-new-fg: #1A1816;
+      --status-new-bd: #D3CFCA;
+      --status-new-bar: #C42B27;
+
+      --status-contacted-bg: #EEF5FB;
+      --status-contacted-fg: #1E4E79;
+      --status-contacted-bd: #C2DAEE;
+      --status-contacted-bar: #1E5C8A;
+
+      --status-scheduled-bg: #FDF5E8;
+      --status-scheduled-fg: #8A4B08;
+      --status-scheduled-bd: #F2D4A0;
+      --status-scheduled-bar: #A85F10;
+
+      --status-closed-bg: #EDF7F1;
+      --status-closed-fg: #1B5E3A;
+      --status-closed-bd: #BFE0CC;
+      --status-closed-bar: #1B5E3A;
+
+      --src-ai: #C42B27;
+      --src-organic: #1A1816;
+      --src-map: #1E5C8A;
+      --src-referral: #1B5E3A;
+
+      --chart-pi: #1A1816;
+      --chart-tax: #C42B27;
+      --chart-ins: #1E5C8A;
+      --chart-hoa: #A85F10;
+      --chart-track: #EAE7E3;
+
+      --map-water: #D5E6F2;
+      --map-park: #DBE7D8;
+      --map-land: #F2EFEA;
+      --map-road: #FFFFFF;
+      --map-road-major: #E4DFD8;
+      --map-grid: #DCD6CE;
+      --map-label: #6B6359;
+
+      --skeleton-base: #EAE7E3;
+      --skeleton-hi: #F7F6F4;
+
+      --shadow-card: 0 1px 3px rgba(26, 24, 22, 0.06), 0 1px 2px rgba(26, 24, 22, 0.04);
+      --shadow-card-hover: 0 10px 26px rgba(26, 24, 22, 0.11);
+      --shadow-search: 0 8px 28px rgba(26, 24, 22, 0.16);
+      --shadow-popover: 0 14px 34px rgba(26, 24, 22, 0.18);
+      --shadow-modal: 0 24px 64px rgba(26, 24, 22, 0.28);
+      --shadow-pin: 0 3px 10px rgba(26, 24, 22, 0.20);
+      --shadow-pin-active: 0 8px 22px rgba(26, 24, 22, 0.34);
+      --focus-ring: 0 0 0 3px rgba(26, 24, 22, 0.22);
+
+      --font-editorial: "Lora", Georgia, "Times New Roman", serif;
+      --font-display: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+      --header-h: 60px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 9999px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #121110;
+      --bg-page: #141210;
+      --bg-card: #1B1917;
+      --bg-elevated: #24211E;
+      --bg-sunken: #282421;
+      --bg-header: rgba(20, 18, 16, 0.94);
+      --bg-overlay: rgba(8, 7, 6, 0.78);
+
+      --border-subtle: #292522;
+      --border-default: #342F2B;
+      --border-strong: #4A433E;
+      --border-focus: #F5F2EE;
+
+      --text-primary: #F5F2EE;
+      --text-secondary: #D2CAC1;
+      --text-muted: #A89E93;
+      --text-inverse: #141210;
+
+      --brand-primary: #F5F2EE;
+      --brand-primary-hover: #E5E0D9;
+      --brand-primary-soft: rgba(245, 242, 238, 0.12);
+      --on-primary: #141210;
+
+      --brand-accent: #F07167;
+      --brand-accent-hover: #F69189;
+      --brand-accent-soft: rgba(240, 113, 103, 0.15);
+      --brand-accent-text: #F4847B;
+      --on-accent: #141210;
+      --ai-grad-from: #C42B27;
+      --ai-grad-to: #9E3668;
+
+      --positive: #6EE7B7;
+      --positive-bg: #14291F;
+      --positive-border: #264D3B;
+
+      --info: #93C5FD;
+      --info-bg: #172536;
+      --info-border: #2A425E;
+
+      --warning: #FCD34D;
+      --warning-bg: #2E2312;
+      --warning-border: #57401E;
+
+      --error: #FCA5A5;
+      --error-bg: #2E1616;
+      --error-border: #5B2626;
+
+      --status-new-bg: #2A2623;
+      --status-new-fg: #F0EBE5;
+      --status-new-bd: #4A433E;
+      --status-new-bar: #F07167;
+
+      --status-contacted-bg: #172536;
+      --status-contacted-fg: #93C5FD;
+      --status-contacted-bd: #2A425E;
+      --status-contacted-bar: #60A5FA;
+
+      --status-scheduled-bg: #2E2312;
+      --status-scheduled-fg: #FCD34D;
+      --status-scheduled-bd: #57401E;
+      --status-scheduled-bar: #FBBF24;
+
+      --status-closed-bg: #14291F;
+      --status-closed-fg: #6EE7B7;
+      --status-closed-bd: #264D3B;
+      --status-closed-bar: #34D399;
+
+      --src-ai: #F07167;
+      --src-organic: #E5E0D9;
+      --src-map: #60A5FA;
+      --src-referral: #6EE7B7;
+
+      --chart-pi: #F5F2EE;
+      --chart-tax: #F07167;
+      --chart-ins: #60A5FA;
+      --chart-hoa: #FBBF24;
+      --chart-track: #2E2A27;
+
+      --map-water: #1C2933;
+      --map-park: #1E2920;
+      --map-land: #1B1917;
+      --map-road: #2A2623;
+      --map-road-major: #35302C;
+      --map-grid: #2E2A27;
+      --map-label: #9C9288;
+
+      --skeleton-base: #282421;
+      --skeleton-hi: #35302C;
+
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.38);
+      --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.52);
+      --shadow-search: 0 10px 30px rgba(0, 0, 0, 0.48);
+      --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.62);
+      --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.72);
+      --shadow-pin: 0 4px 12px rgba(0, 0, 0, 0.55);
+      --shadow-pin-active: 0 8px 24px rgba(240, 113, 103, 0.35);
+      --focus-ring: 0 0 0 3px rgba(245, 242, 238, 0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+    img { display: block; max-width: 100%; }
+    .tabular { font-variant-numeric: tabular-nums lining-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* ============ PERSISTENT HEADER ============ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-default);
+    }
+    .header-inner {
+      max-width: 1920px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      padding: 4px 6px 4px 0;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+    .brand-badge {
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-accent);
+      color: var(--on-accent);
+      line-height: 1.3;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-sunken);
+      border: 1px solid var(--border-default);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+    }
+    .nav-tab {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab[aria-pressed="true"] {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card);
+    }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-accent);
+      color: var(--on-accent);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .hdr-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+      white-space: nowrap;
+    }
+    .hdr-btn:hover { background: var(--bg-sunken); }
+    .hdr-btn-icon { width: 36px; padding: 0; justify-content: center; }
+
+    /* Views */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Fallback image wrapper */
+    .img-wrap {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #3D3630 0%, #6E6257 50%, #26221F 100%);
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 350ms var(--ease);
+    }
+    .img-fallback-label {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      color: #F5F2EE;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .img-wrap.img-error img { display: none; }
+    .img-wrap.img-error .img-fallback-label { display: flex; }
+
+    /* ============ HOME VIEW (realtor-clone-next `/` DNA) ============ */
+    .hero {
+      position: relative;
+      min-height: 490px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 56px 24px 64px;
+      background: #1A1816;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(20, 18, 16, 0.62) 0%,
+        rgba(20, 18, 16, 0.42) 48%,
+        rgba(20, 18, 16, 0.72) 100%
+      );
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      width: 100%;
+      text-align: center;
+      color: #FFFFFF;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      margin: 0 0 12px;
+      font-family: var(--font-editorial);
+      font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+    }
+    .hero-subtitle {
+      margin: 0 auto 24px;
+      max-width: 560px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .hero-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+      padding-bottom: 2px;
+    }
+    .hero-tab {
+      position: relative;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 16px 10px;
+      transition: color 150ms var(--ease);
+    }
+    .hero-tab:hover { color: #FFFFFF; }
+    .hero-tab.active { color: #FFFFFF; }
+    .hero-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 12px; right: 12px; bottom: -3px;
+      height: 3px;
+      border-radius: 3px;
+      background: #FFFFFF;
+    }
+
+    .hero-search-form {
+      display: flex;
+      align-items: center;
+      max-width: 660px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border-radius: var(--radius-pill);
+      padding: 6px 6px 6px 22px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
+      border: 2px solid transparent;
+      transition: border-color 180ms var(--ease);
+    }
+    .hero-search-form:focus-within { border-color: #C42B27; }
+    .hero-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      color: #1A1816;
+      padding: 10px 8px 10px 0;
+      outline: none;
+    }
+    .hero-search-input::placeholder { color: #726A60; }
+    .hero-search-input:focus-visible { box-shadow: none; }
+    .hero-search-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: #C42B27;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 150ms var(--ease), transform 150ms var(--ease);
+    }
+    .hero-search-btn:hover { background: #A6221F; transform: scale(1.04); }
+
+    .hero-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .hero-prompt-chip {
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: rgba(26, 24, 22, 0.44);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      border-radius: var(--radius-pill);
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .hero-prompt-chip:hover {
+      background: rgba(255, 255, 255, 0.94);
+      color: #1A1816;
+      border-color: #FFFFFF;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .home-band {
+      padding: 48px 0;
+    }
+    .home-band--alt {
+      background: var(--bg-page);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .band-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .band-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+    .band-sub {
+      margin: 4px 0 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      padding: 6px 0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .link-btn:hover { color: var(--brand-accent-text); }
+
+    .popular-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .browse-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .cat-card {
+      position: relative;
+      height: 185px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-default);
+      padding: 0;
+      text-align: left;
+      background: #1A1816;
+      box-shadow: var(--shadow-card);
+    }
+    .cat-card img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 350ms var(--ease);
+    }
+    .cat-card:hover img { transform: scale(1.06); }
+    .cat-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(26, 24, 22, 0.08) 20%, rgba(26, 24, 22, 0.80) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      color: #FFFFFF;
+    }
+    .cat-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .cat-count {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .promo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .promo-card {
+      display: grid;
+      grid-template-columns: 44% 1fr;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      min-height: 260px;
+    }
+    .promo-media { height: 100%; min-height: 220px; }
+    .promo-body {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .promo-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brand-accent-text);
+    }
+    .promo-title {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.24;
+      color: var(--text-primary);
+    }
+    .promo-desc {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: background 150ms var(--ease), transform 140ms var(--ease), border-color 150ms var(--ease);
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--brand-primary); color: var(--on-primary); }
+    .btn-primary:hover { background: var(--brand-primary-hover); }
+    .btn-accent { background: var(--brand-accent); color: var(--on-accent); }
+    .btn-accent:hover { background: var(--brand-accent-hover); }
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { background: var(--bg-sunken); }
+    .btn-sm { height: 34px; padding: 0 13px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    /* Footer */
+    .site-footer {
+      background: var(--bg-page);
+      border-top: 1px solid var(--border-default);
+      padding: 40px 0 32px;
+      color: var(--text-secondary);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 24px;
+    }
+    .footer-heading {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .footer-links button {
+      border: none; background: transparent; padding: 0;
+      color: var(--text-secondary); font-size: 13px; text-align: left;
+    }
+    .footer-links button:hover { color: var(--text-primary); text-decoration: underline; }
+    .footer-legal {
+      border-top: 1px solid var(--border-default);
+      padding-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ============ PROPERTY CARD (Warm Editorial LDP Style) ============ */
+    .prop-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), border-color 180ms var(--ease);
+      cursor: pointer;
+    }
+    .prop-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--border-strong);
+    }
+    .prop-card:hover .img-wrap img { transform: scale(1.04); }
+    .prop-card.highlighted {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 2px var(--brand-primary), var(--shadow-card-hover);
+    }
+    [data-theme="dark"] .prop-card.highlighted {
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 2px var(--brand-accent), var(--shadow-card-hover);
+    }
+    .card-media {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+    }
+    .card-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1A1816;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      letter-spacing: 0.01em;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .dot-FOR_SALE, .dot-NEW_LISTING { background: #1B5E3A; }
+    .dot-PRICE_REDUCED { background: #A85F10; }
+    .dot-PENDING { background: #726A60; }
+
+    .card-save {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(26, 24, 22, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: #1A1816;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 160ms var(--ease), background 150ms var(--ease);
+    }
+    .card-save:hover { transform: scale(1.08); background: #FFFFFF; }
+    .card-save.saved svg path { fill: #C42B27; stroke: #C42B27; }
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.24); }
+      100% { transform: scale(1); }
+    }
+    .card-save.pop { animation: heartPop 260ms var(--ease); }
+
+    .card-type-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(20, 18, 16, 0.72);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .card-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-price {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .card-est {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .card-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .card-specs strong { font-weight: 700; }
+    .card-specs span { color: var(--text-secondary); }
+    .card-address {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-amenities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .amenity-mini {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-sunken);
+      color: var(--text-secondary);
+    }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .card-agent-mini {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ============ BUY / SEARCH VIEW (Split-Screen) ============ */
+    .buy-toolbar {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 30;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-default);
+      padding: 12px 24px;
+    }
+    .buy-toolbar-inner {
+      max-width: 1920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .ai-pill-form {
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 4px 4px 4px 14px;
+      transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+    }
+    .ai-pill-form:focus-within {
+      border-color: var(--brand-primary);
+      box-shadow: var(--focus-ring);
+    }
+    .ai-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand-accent-text);
+      background: var(--brand-accent-soft);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ai-pill-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--text-primary);
+      padding: 7px 4px;
+      outline: none;
+    }
+    .ai-pill-input:focus-visible { box-shadow: none; }
+    .ai-pill-input::placeholder { color: var(--text-muted); }
+
+    .filter-pills-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filter-pills-row::-webkit-scrollbar { display: none; }
+    .filter-select {
+      height: 36px;
+      padding: 0 30px 0 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+                        linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+      background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .filter-select:hover { background-color: var(--bg-sunken); }
+    .filter-select.active {
+      background-color: var(--brand-primary);
+      color: var(--on-primary);
+      border-color: var(--brand-primary);
+      background-image: linear-gradient(45deg, transparent 50%, var(--on-primary) 50%),
+                        linear-gradient(135deg, var(--on-primary) 50%, transparent 50%);
+    }
+    .filter-pill-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .filter-pill-btn:hover { background: var(--bg-sunken); }
+    .filter-pill-btn.active {
+      background: var(--brand-primary);
+      color: var(--on-primary);
+      border-color: var(--brand-primary);
+    }
+
+    .quick-prompts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .quick-prompts::-webkit-scrollbar { display: none; }
+    .qp-label { font-size: 12px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .qp-chip {
+      border: 1px solid var(--border-default);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 140ms var(--ease);
+    }
+    .qp-chip:hover {
+      border-color: var(--brand-primary);
+      color: var(--text-primary);
+      background: var(--bg-sunken);
+    }
+
+    .chips-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-primary);
+      color: var(--on-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .active-chip button {
+      border: none;
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      line-height: 1;
+      padding: 0;
+    }
+    [data-theme="dark"] .active-chip button { background: rgba(20, 18, 16, 0.22); }
+    .ai-notice {
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+    .ai-notice--info { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+    .ai-notice--warn { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+    .ai-notice--error { background: var(--error-bg); color: var(--error); border-color: var(--error-border); }
+    .parser-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      border: 1px solid currentColor;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    /* Mobile List / Map Toggle */
+    .mobile-map-toggle {
+      display: none;
+      padding: 10px 16px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-default);
+      gap: 8px;
+    }
+    .mobile-toggle-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .mobile-toggle-btn[aria-pressed="true"] {
+      background: var(--brand-primary);
+      color: var(--on-primary);
+      border-color: var(--brand-primary);
+    }
+
+    /* Split Workspace */
+    .split-workspace {
+      max-width: 1920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 54% 46%;
+      min-height: calc(100vh - 190px);
+    }
+    .list-pane {
+      padding: 18px 24px 40px;
+    }
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .results-count {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .results-sub { font-size: 12.5px; color: var(--text-muted); }
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .map-pane {
+      position: sticky;
+      top: calc(var(--header-h) + 126px);
+      height: calc(100vh - var(--header-h) - 126px);
+      min-height: 480px;
+      padding: 12px 18px 18px 0;
+    }
+    .map-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-default);
+      overflow: hidden;
+      background: var(--map-land);
+      box-shadow: var(--shadow-card);
+    }
+    .map-viewport {
+      position: absolute;
+      inset: 0;
+      transform-origin: center center;
+      transition: transform 240ms var(--ease);
+    }
+    .map-svg { width: 100%; height: 100%; display: block; }
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-pin);
+      z-index: 20;
+      transition: transform 150ms var(--ease), background 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
+      white-space: nowrap;
+    }
+    .map-pin::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      width: 8px;
+      height: 8px;
+      background: inherit;
+      border-right: inherit;
+      border-bottom: inherit;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .map-pin:hover,
+    .map-pin.active {
+      background: var(--brand-primary);
+      color: var(--on-primary);
+      border-color: var(--brand-primary);
+      transform: translate(-50%, -106%) scale(1.12);
+      z-index: 35;
+      box-shadow: var(--shadow-pin-active);
+    }
+    [data-theme="dark"] .map-pin:hover,
+    [data-theme="dark"] .map-pin.active {
+      background: var(--brand-accent);
+      color: var(--on-accent);
+      border-color: var(--brand-accent);
+    }
+    .map-controls {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 38;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .map-ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-ctrl-btn:last-child { border-bottom: none; font-size: 11px; }
+    .map-ctrl-btn:hover { background: var(--bg-sunken); }
+
+    .map-legend {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 38;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card);
+    }
+    .map-preview-card {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 39;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      padding: 10px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+    .map-preview-card.visible { display: flex; }
+    .mp-thumb { width: 104px; height: 74px; border-radius: var(--radius-sm); flex-shrink: 0; }
+    .mp-info { flex: 1; min-width: 0; }
+    .mp-price { font-family: var(--font-display); font-size: 16px; font-weight: 800; }
+    .mp-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp-meta { font-size: 12px; color: var(--text-secondary); }
+    .mp-close {
+      position: absolute; top: 6px; right: 6px;
+      border: none; background: var(--bg-sunken); color: var(--text-secondary);
+      width: 24px; height: 24px; border-radius: 50%; font-size: 14px; line-height: 1;
+    }
+
+    /* Empty & Skeleton states */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 24px;
+      background: var(--bg-page);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-xl);
+    }
+    .empty-state h3 {
+      margin: 12px 0 6px;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .empty-state p { margin: 0 0 18px; color: var(--text-secondary); }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .skel {
+      background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-hi) 50%, var(--skeleton-base) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s ease-in-out infinite;
+      border-radius: var(--radius-sm);
+    }
+    .skel-card {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-card);
+    }
+    .skel-img { width: 100%; aspect-ratio: 16 / 10; border-radius: 0; }
+    .skel-body { padding: 14px 16px; display: grid; gap: 10px; }
+
+    /* ============ AGENT CRM VIEW (Warm Editorial DNA) ============ */
+    .crm-page {
+      background: var(--bg-page);
+      min-height: calc(100vh - var(--header-h));
+      padding: 28px 0 56px;
+    }
+    .crm-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .crm-title {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .crm-sub { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      margin-top: 8px;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .kpi-hint { margin-top: 4px; font-size: 12px; color: var(--text-secondary); }
+    .kpi-card--accent .kpi-value { color: var(--brand-accent-text); }
+    .kpi-card--warn .kpi-value { color: var(--warning); }
+    .kpi-card--pos .kpi-value { color: var(--positive); }
+
+    .crm-charts-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .panel-title {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pipeline-bar {
+      display: flex;
+      height: 14px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      background: var(--bg-sunken);
+      margin-bottom: 14px;
+    }
+    .pipeline-seg { height: 100%; transition: width 280ms var(--ease); }
+    .pipeline-chips {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stage-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-page);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: left;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease);
+    }
+    .stage-btn:hover { border-color: var(--border-strong); background: var(--bg-sunken); }
+    .stage-btn.active {
+      border-color: var(--brand-primary);
+      background: var(--bg-card);
+      box-shadow: 0 0 0 1.5px var(--brand-primary);
+    }
+    .stage-btn-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .stage-btn-count {
+      margin-top: 4px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .source-list { display: grid; gap: 12px; }
+    .source-row-top {
+      display: flex; justify-content: space-between;
+      font-size: 13px; font-weight: 600; margin-bottom: 5px;
+    }
+    .source-track {
+      height: 9px; border-radius: var(--radius-pill);
+      background: var(--bg-sunken); overflow: hidden;
+    }
+    .source-fill { height: 100%; border-radius: var(--radius-pill); transition: width 280ms var(--ease); }
+
+    .crm-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .crm-search {
+      flex: 1; min-width: 220px; height: 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      padding: 0 16px;
+      font-size: 13px;
+    }
+    .table-scroll { overflow-x: auto; }
+    .crm-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    .crm-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-default);
+    }
+    .crm-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+      font-size: 13px;
+    }
+    .crm-table tbody tr:hover { background: var(--bg-page); }
+    .crm-table tbody tr:last-child td { border-bottom: none; }
+    .lead-name { font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+    .new-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-accent); flex-shrink: 0; }
+    .lead-sub { font-size: 12px; color: var(--text-secondary); }
+    .source-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-sunken);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .status-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+    }
+    .status-select.st-NEW { background: var(--status-new-bg); color: var(--status-new-fg); border-color: var(--status-new-bd); }
+    .status-select.st-CONTACTED { background: var(--status-contacted-bg); color: var(--status-contacted-fg); border-color: var(--status-contacted-bd); }
+    .status-select.st-SCHEDULED { background: var(--status-scheduled-bg); color: var(--status-scheduled-fg); border-color: var(--status-scheduled-bd); }
+    .status-select.st-CLOSED { background: var(--status-closed-bg); color: var(--status-closed-fg); border-color: var(--status-closed-bd); }
+
+    .crm-mobile-cards { display: none; gap: 12px; }
+    .lead-m-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: grid; gap: 8px;
+    }
+
+    /* ============ PROPERTY DETAIL MODAL (realtor-clone-next `/detail` LDP) ============ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: 100%;
+      max-width: 1120px;
+      max-height: 92vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-default);
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+    .modal-topbar-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modal-scroll {
+      overflow-y: auto;
+      padding: 22px 24px 32px;
+    }
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.95fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Carousel */
+    .gallery-stage {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #1A1816;
+    }
+    .gallery-stage img { width: 100%; height: 100%; object-fit: cover; }
+    .gal-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.92);
+      color: #1A1816;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+    .gal-btn:hover { background: #FFFFFF; transform: translateY(-50%) scale(1.05); }
+    .gal-prev { left: 12px; }
+    .gal-next { right: 12px; }
+    .gal-counter {
+      position: absolute;
+      bottom: 12px; right: 12px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 18, 16, 0.78);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .gal-caption {
+      position: absolute;
+      bottom: 12px; left: 12px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 18, 16, 0.72);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .gal-thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .gal-thumb {
+      aspect-ratio: 16 / 10;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid transparent;
+      opacity: 0.72;
+      transition: opacity 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .gal-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gal-thumb:hover { opacity: 0.95; }
+    .gal-thumb.active { border-color: var(--brand-primary); opacity: 1; }
+    [data-theme="dark"] .gal-thumb.active { border-color: var(--brand-accent); }
+
+    .detail-price-block { margin-top: 20px; }
+    .detail-price {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .detail-address {
+      margin: 6px 0 12px;
+      font-size: 16px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+    .fact-tile {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .fact-val { font-family: var(--font-display); font-size: 15px; font-weight: 800; }
+    .fact-lbl { font-size: 11.5px; color: var(--text-muted); }
+
+    .detail-section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-default);
+    }
+    .detail-section h3 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .amenities-grid {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .amenity-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-default);
+      background: var(--bg-page);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Mortgage Calculator */
+    .calc-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+    .calc-top {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .donut-wrap {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      margin: 0 auto;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-total { font-family: var(--font-display); font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .donut-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .calc-legend { display: grid; gap: 8px; }
+    .leg-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px;
+    }
+    .leg-left { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+    .leg-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .calc-control { margin-bottom: 12px; }
+    .calc-ctrl-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; font-weight: 600; margin-bottom: 5px;
+    }
+    .calc-slider {
+      width: 100%;
+      accent-color: var(--brand-accent);
+      cursor: pointer;
+    }
+    .term-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .term-btn {
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .term-btn.active {
+      background: var(--brand-primary);
+      color: var(--on-primary);
+      border-color: var(--brand-primary);
+    }
+    .calc-mini-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Sticky Tour Form Column */
+    .tour-card {
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .agent-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+    .agent-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--brand-primary);
+      color: var(--on-primary);
+      font-family: var(--font-display);
+      font-size: 14px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .tour-dates-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+    .tour-date-pill {
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      text-align: center;
+      transition: all 140ms var(--ease);
+    }
+    .tour-date-pill:hover { background: var(--bg-sunken); }
+    .tour-date-pill.active {
+      border: 2px solid var(--brand-primary);
+      background: var(--bg-sunken);
+    }
+    [data-theme="dark"] .tour-date-pill.active { border-color: var(--brand-accent); }
+    .td-day { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .td-num { display: block; font-size: 12.5px; font-weight: 800; color: var(--text-primary); margin-top: 2px; }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block; font-size: 12px; font-weight: 700;
+      color: var(--text-primary); margin-bottom: 4px;
+    }
+    .input {
+      width: 100%; height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 13px;
+    }
+    textarea.input { height: 68px; padding: 8px 12px; resize: vertical; }
+    .field-err {
+      font-size: 11.5px;
+      color: var(--error);
+      font-weight: 600;
+      margin-top: 3px;
+      min-height: 0;
+    }
+    .input.invalid { border-color: var(--error); }
+
+    .tour-success {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--positive-bg);
+      border: 1px solid var(--positive-border);
+      color: var(--positive);
+      text-align: center;
+      display: grid; gap: 10px;
+    }
+
+    /* Confirm Modal */
+    .confirm-box {
+      max-width: 420px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-modal);
+    }
+    .confirm-box h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 18px; font-weight: 800; }
+    .confirm-box p { margin: 0 0 18px; color: var(--text-secondary); }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* ============ PROPFLOW ASSIST FAB & DRAWER (RealAssist DNA) ============ */
+    .assist-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 24px;
+      z-index: 55;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      background: linear-gradient(135deg, var(--ai-grad-from) 0%, var(--ai-grad-to) 100%);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(196, 43, 39, 0.36);
+      transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+    .assist-fab:hover { transform: scale(1.08); box-shadow: 0 12px 30px rgba(196, 43, 39, 0.45); }
+
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .assist-drawer {
+      position: fixed;
+      right: 22px;
+      bottom: 84px;
+      z-index: 60;
+      width: 360px;
+      max-width: calc(100vw - 28px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 16px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      animation: panelIn 220ms var(--ease) forwards;
+    }
+    .assist-drawer.open { display: flex; }
+    .assist-hdr {
+      background: linear-gradient(295deg, #8B2D5C 10%, #C42B27 90%);
+      color: #FFFFFF;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .assist-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .assist-close {
+      background: rgba(255, 255, 255, 0.16);
+      border: none; color: #FFFFFF;
+      width: 28px; height: 28px; border-radius: 50%; font-size: 17px; line-height: 1;
+    }
+    .assist-body {
+      padding: 14px;
+      max-height: 290px;
+      overflow-y: auto;
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .assist-msg { padding: 9px 12px; border-radius: 12px; }
+    .assist-msg--user { background: var(--bg-sunken); justify-self: end; max-width: 86%; }
+    .assist-msg--bot { background: var(--brand-accent-soft); color: var(--text-primary); border: 1px solid var(--border-subtle); }
+    .assist-seeds { display: flex; flex-wrap: wrap; gap: 6px; }
+    .assist-form {
+      display: flex; gap: 8px; padding: 10px 12px;
+      border-top: 1px solid var(--border-default);
+      background: var(--bg-card);
+    }
+
+    /* Toast */
+    .toast-region {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 85;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+    }
+    .toast {
+      pointer-events: auto;
+      background: #1A1816;
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.30);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      animation: panelIn 200ms var(--ease);
+    }
+    [data-theme="dark"] .toast { background: #F5F2EE; color: #141210; }
+    .toast-action {
+      border: none;
+      background: #C42B27;
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 1199px) {
+      .popular-grid, .browse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .promo-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .crm-charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1023px) {
+      .mobile-map-toggle { display: flex; }
+      .split-workspace { grid-template-columns: 1fr; }
+      .map-pane {
+        position: relative;
+        top: 0;
+        height: 460px;
+        padding: 12px 16px 24px;
+        display: none;
+      }
+      .split-workspace.mobile-map-mode .list-pane { display: none; }
+      .split-workspace.mobile-map-mode .map-pane { display: block; }
+      .detail-layout { grid-template-columns: 1fr; }
+      .tour-card { position: static; }
+    }
+    @media (max-width: 767px) {
+      .header-inner { padding: 0 12px; gap: 8px; }
+      .brand-wordmark { font-size: 15.5px; }
+      .brand-badge { display: none; }
+      .nav-tab { padding: 6px 9px; font-size: 12px; gap: 4px; }
+      .hdr-btn-label { display: none; }
+      .hdr-btn { padding: 0 9px; height: 34px; }
+      .hdr-btn-icon { width: 34px; padding: 0; }
+      .hero { min-height: 420px; padding: 40px 16px 48px; }
+      .hero-search-form { padding: 4px 4px 4px 16px; }
+      .hero-search-input { font-size: 13.5px; }
+      .container { padding: 0 16px; }
+      .popular-grid, .browse-grid, .listings-grid { grid-template-columns: 1fr; }
+      .promo-card { grid-template-columns: 1fr; }
+      .promo-media { height: 190px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 20px; }
+      .buy-toolbar { padding: 10px 14px; }
+      .list-pane { padding: 14px 14px 36px; }
+      .pipeline-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .table-scroll { display: none; }
+      .crm-mobile-cards { display: grid; }
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-dialog { max-height: 95vh; border-radius: 20px 20px 0 0; }
+      .modal-scroll { padding: 16px; }
+      .calc-top { grid-template-columns: 1fr; }
+      .facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .assist-fab { right: 14px; bottom: 16px; width: 46px; height: 46px; }
+      .assist-drawer { right: 14px; bottom: 72px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="PropFlow AI Home">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#C42B27"/>
+          <path d="M8.5 16.2L16 10l7.5 6.2V23a1.5 1.5 0 0 1-1.5 1.5h-4v-5.2h-4v5.2h-4A1.5 1.5 0 0 1 8.5 23v-6.8Z" fill="#FFFFFF"/>
+          <circle cx="23.5" cy="9" r="2.6" fill="#FDE68A"/>
+        </svg>
+        <span class="brand-wordmark">PropFlow</span>
+        <span class="brand-badge">AI</span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Workspace views">
+        <button type="button" class="nav-tab" data-view-btn="home" aria-pressed="true">Home</button>
+        <button type="button" class="nav-tab" data-view-btn="buy" aria-pressed="false">Buy</button>
+        <button type="button" class="nav-tab" data-view-btn="crm" aria-pressed="false">
+          Agent CRM
+          <span class="nav-badge tabular" id="headerNewBadge" title="New leads awaiting review">2</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="hdr-btn" id="headerSavedBtn" aria-label="View saved homes">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="hdr-btn-label tabular" id="headerSavedLabel">Saved (0)</span>
+        </button>
+        <button type="button" class="hdr-btn" id="skeletonDemoBtn" title="Preview loading skeleton state" aria-label="Preview loading skeleton">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="11" height="6" rx="2"/></svg>
+          <span class="hdr-btn-label">Skeleton</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-btn-icon" id="themeToggleBtn" aria-label="Switch to dark mode" title="Toggle Light / Dark theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= VIEW 1: HOME ================= -->
+  <main id="view-home" class="view-section active">
+    <section class="hero" aria-label="PropFlow AI Search Hero">
+      <img class="hero-bg" src="../../realtor-clone-next/public/assets/images/hp-hero-desktop_a84ce06e.webp" alt="Modern sunlit home exterior" />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.3L20 10.5l-5.9 2.2L12 19l-2.1-6.3L4 10.5l5.9-2.2L12 2z"/></svg>
+          PropFlow AI · Warm Editorial Template Prototype
+        </div>
+        <h1 class="hero-title">Find a home that fits your life, powered by AI.</h1>
+        <p class="hero-subtitle">Search homes in plain English, compare listings on a live split-screen map, calculate monthly payments, and send tour leads straight to the Agent CRM.</p>
+
+        <div class="hero-tabs" role="tablist" aria-label="Search modes">
+          <button type="button" class="hero-tab active" data-hero-tab="buy">Buy</button>
+          <button type="button" class="hero-tab" data-hero-tab="ai">AI Search</button>
+          <button type="button" class="hero-tab" data-hero-tab="crm">Agent CRM</button>
+        </div>
+
+        <form class="hero-search-form" id="homeSearchForm" role="search">
+          <label for="homeSearchInput" class="sr-only">Search homes with natural language</label>
+          <input id="homeSearchInput" class="hero-search-input" type="text" placeholder='Try "2-bedroom home under $650k with backyard"' autocomplete="off" />
+          <button type="submit" class="hero-search-btn" aria-label="Search homes">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          </button>
+        </form>
+
+        <div class="hero-prompts" aria-label="Quick AI search prompts">
+          <button type="button" class="hero-prompt-chip" data-quick-query="2-bedroom home under $650k with backyard">2-bed under $650k + backyard</button>
+          <button type="button" class="hero-prompt-chip" data-quick-query="modern condo under 500k">Modern condo under $500k</button>
+          <button type="button" class="hero-prompt-chip" data-quick-query="3 bed house with pool">3 bed house with pool</button>
+          <button type="button" class="hero-prompt-chip" data-quick-query="townhouse with garage under $750k">Townhouse + garage under $750k</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-band">
+      <div class="container">
+        <div class="band-header">
+          <div>
+            <h2 class="band-title">Popular Homes</h2>
+            <p class="band-sub">Curated editorial picks across Austin, Denver, Seattle, Raleigh, and more</p>
+          </div>
+          <button type="button" class="link-btn" id="homeViewAllBtn">Explore all 10 homes →</button>
+        </div>
+        <div class="popular-grid" id="popularHomesGrid"></div>
+      </div>
+    </section>
+
+    <section class="home-band home-band--alt">
+      <div class="container">
+        <div class="band-header">
+          <div>
+            <h2 class="band-title">Browse homes by lifestyle</h2>
+            <p class="band-sub">Click any category to launch filtered results on the split-screen map</p>
+          </div>
+        </div>
+        <div class="browse-grid" id="browseCategoriesGrid"></div>
+      </div>
+    </section>
+
+    <section class="home-band">
+      <div class="container">
+        <div class="promo-grid">
+          <article class="promo-card">
+            <div class="img-wrap promo-media">
+              <img src="../../realtor-clone-next/public/assets/images/hp-hero-mortgage-desktop-cube_a041a9bd.webp" alt="Buyer reviewing mortgage estimate on laptop" loading="lazy" />
+              <div class="img-fallback-label">Smart Affordability</div>
+            </div>
+            <div class="promo-body">
+              <span class="promo-tag">Mortgage Calculator</span>
+              <h3 class="promo-title">Know your true monthly cost before touring</h3>
+              <p class="promo-desc">Adjust down payment (0%–90%), interest rate (0%–15%), and loan term with real-time P&amp;I, tax, insurance, and HOA breakdown.</p>
+              <button type="button" class="btn btn-primary" id="openCalcDemoBtn">Try Mortgage Calculator</button>
+            </div>
+          </article>
+
+          <article class="promo-card">
+            <div class="img-wrap promo-media">
+              <img src="../../realtor-clone-next/public/assets/images/hp-local-desktop-cube_32cbcdbc.webp" alt="Family enjoying backyard barbecue" loading="lazy" />
+              <div class="img-fallback-label">Buyer to Agent CRM</div>
+            </div>
+            <div class="promo-body">
+              <span class="promo-tag">Zero-Login Workflow</span>
+              <h3 class="promo-title">Built for both buyers and listing agents</h3>
+              <p class="promo-desc">Book a tour inside any property modal and switch 1-click to the Agent CRM to track pipeline stages, sources, and conversion rate.</p>
+              <button type="button" class="btn btn-accent" id="openCrmPromoBtn">Open Agent CRM →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= VIEW 2: BUY / SPLIT-SCREEN SEARCH ================= -->
+  <section id="view-buy" class="view-section" aria-label="Property search and map">
+    <div class="buy-toolbar">
+      <div class="buy-toolbar-inner">
+        <div class="ai-search-row">
+          <form class="ai-pill-form" id="buySearchForm" role="search">
+            <span class="ai-pill-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.3L20 10.5l-5.9 2.2L12 19l-2.1-6.3L4 10.5l5.9-2.2L12 2z"/></svg>
+              AI Search
+            </span>
+            <label for="buySearchInput" class="sr-only">AI Natural-Language Property Search</label>
+            <input id="buySearchInput" class="ai-pill-input" type="text" placeholder='Try: "2-bedroom home under $650k with backyard"' autocomplete="off" />
+            <button type="submit" class="btn btn-accent btn-sm" id="buySearchSubmitBtn">Search</button>
+          </form>
+
+          <button type="button" class="filter-pill-btn" id="clearAllBtn">Clear all</button>
+        </div>
+
+        <div class="filter-pills-row" aria-label="Search filters">
+          <select id="filterCity" class="filter-select" aria-label="Filter by city">
+            <option value="">All Cities</option>
+            <option value="Austin">Austin, TX</option>
+            <option value="Denver">Denver, CO</option>
+            <option value="Seattle">Seattle, WA</option>
+            <option value="Raleigh">Raleigh, NC</option>
+            <option value="San Diego">San Diego, CA</option>
+            <option value="Boston">Boston, MA</option>
+            <option value="Portland">Portland, OR</option>
+            <option value="Chicago">Chicago, IL</option>
+          </select>
+
+          <select id="filterMaxPrice" class="filter-select" aria-label="Filter by maximum price">
+            <option value="">Any Price</option>
+            <option value="500000">Under $500K</option>
+            <option value="650000">Under $650K</option>
+            <option value="750000">Under $750K</option>
+            <option value="900000">Under $900K</option>
+            <option value="1500000">Under $1.5M</option>
+          </select>
+
+          <select id="filterBeds" class="filter-select" aria-label="Filter by bedrooms">
+            <option value="">Beds: Any</option>
+            <option value="2">2+ Beds</option>
+            <option value="3">3+ Beds</option>
+            <option value="4">4+ Beds</option>
+          </select>
+
+          <select id="filterBaths" class="filter-select" aria-label="Filter by bathrooms">
+            <option value="">Baths: Any</option>
+            <option value="2">2+ Baths</option>
+            <option value="2.5">2.5+ Baths</option>
+            <option value="3">3+ Baths</option>
+          </select>
+
+          <select id="filterType" class="filter-select" aria-label="Filter by home type">
+            <option value="">All Home Types</option>
+            <option value="SINGLE_FAMILY">House</option>
+            <option value="CONDO">Condo</option>
+            <option value="TOWNHOUSE">Townhouse</option>
+            <option value="MULTI_FAMILY">Multi-Family</option>
+          </select>
+
+          <button type="button" class="filter-pill-btn" id="filterSavedBtn" aria-pressed="false">Saved</button>
+
+          <select id="filterSort" class="filter-select" aria-label="Sort results">
+            <option value="featured">Sort: Featured</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="newest">Newest Listings</option>
+            <option value="beds_desc">Most Bedrooms</option>
+            <option value="sqft_desc">Largest Area</option>
+          </select>
+        </div>
+
+        <div class="quick-prompts" aria-label="Quick AI prompts">
+          <span class="qp-label">Try:</span>
+          <button type="button" class="qp-chip" data-quick-query="2-bedroom home under $650k with backyard">2-bedroom home under $650k with backyard</button>
+          <button type="button" class="qp-chip" data-quick-query="modern condo under 500k">modern condo under 500k</button>
+          <button type="button" class="qp-chip" data-quick-query="3 bed house with pool">3 bed house with pool</button>
+          <button type="button" class="qp-chip" data-quick-query="townhouse with garage under $750k">townhouse with garage under $750k</button>
+        </div>
+
+        <div id="aiNoticeSlot" aria-live="polite"></div>
+        <div class="chips-banner" id="activeChipsRow"></div>
+      </div>
+    </div>
+
+    <div class="mobile-map-toggle" role="group" aria-label="Toggle list or map view">
+      <button type="button" class="mobile-toggle-btn" id="mobListBtn" aria-pressed="true">List view</button>
+      <button type="button" class="mobile-toggle-btn" id="mobMapBtn" aria-pressed="false">Map view</button>
+    </div>
+
+    <div class="split-workspace" id="splitWorkspace">
+      <div class="list-pane">
+        <div class="results-meta">
+          <div>
+            <h2 class="results-count tabular" id="resultsCount" aria-live="polite">10 homes match your search</h2>
+            <div class="results-sub">Hover a card to highlight its map pin · click any listing to open details</div>
+          </div>
+        </div>
+        <div class="listings-grid" id="listingsGrid"></div>
+      </div>
+
+      <aside class="map-pane" aria-label="Interactive property map">
+        <div class="map-frame">
+          <div class="map-legend tabular" id="mapLegend">10 pins shown</div>
+          <div class="map-controls" role="group" aria-label="Map zoom controls">
+            <button type="button" class="map-ctrl-btn" id="zoomInBtn" aria-label="Zoom in map">+</button>
+            <button type="button" class="map-ctrl-btn" id="zoomOutBtn" aria-label="Zoom out map">−</button>
+            <button type="button" class="map-ctrl-btn" id="zoomResetBtn" aria-label="Reset map zoom">1×</button>
+          </div>
+
+          <div class="map-viewport" id="mapViewport">
+            <svg class="map-svg" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="1000" height="720" fill="var(--map-land)"/>
+              <!-- Coastal water / river bands -->
+              <path d="M0,120 Q160,165 210,330 T140,720 L0,720 Z" fill="var(--map-water)"/>
+              <path d="M810,0 Q760,180 865,340 T830,720 L1000,720 L1000,0 Z" fill="var(--map-water)"/>
+              <path d="M200,455 Q460,400 845,490" fill="none" stroke="var(--map-water)" stroke-width="26" stroke-linecap="round"/>
+              <!-- Parks -->
+              <rect x="260" y="95" width="125" height="90" rx="22" fill="var(--map-park)"/>
+              <rect x="570" y="195" width="135" height="110" rx="26" fill="var(--map-park)"/>
+              <rect x="330" y="510" width="150" height="95" rx="24" fill="var(--map-park)"/>
+              <!-- Minor grid roads -->
+              <g stroke="var(--map-grid)" stroke-width="1.5" opacity="0.65">
+                <line x1="210" y1="60" x2="820" y2="60"/>
+                <line x1="200" y1="180" x2="810" y2="180"/>
+                <line x1="220" y1="310" x2="830" y2="310"/>
+                <line x1="190" y1="540" x2="820" y2="540"/>
+                <line x1="180" y1="640" x2="820" y2="640"/>
+                <line x1="300" y1="0" x2="300" y2="720"/>
+                <line x1="440" y1="0" x2="440" y2="720"/>
+                <line x1="590" y1="0" x2="590" y2="720"/>
+                <line x1="720" y1="0" x2="720" y2="720"/>
+              </g>
+              <!-- Major arterial roads -->
+              <g fill="none" stroke="var(--map-road-major)" stroke-linecap="round">
+                <path d="M180,240 Q490,190 830,255" stroke-width="8"/>
+                <path d="M200,380 Q490,340 830,415" stroke-width="9"/>
+                <path d="M360,0 Q390,360 355,720" stroke-width="7"/>
+                <path d="M645,0 Q610,360 660,720" stroke-width="7"/>
+              </g>
+              <g fill="none" stroke="var(--map-road)" stroke-linecap="round">
+                <path d="M180,240 Q490,190 830,255" stroke-width="4.5"/>
+                <path d="M200,380 Q490,340 830,415" stroke-width="5"/>
+                <path d="M360,0 Q390,360 355,720" stroke-width="3.5"/>
+                <path d="M645,0 Q610,360 660,720" stroke-width="3.5"/>
+              </g>
+              <!-- Subtle region labels -->
+              <g fill="var(--map-label)" font-family="Inter, sans-serif" font-size="13" font-weight="700" letter-spacing="1.6" opacity="0.62">
+                <text x="215" y="86">NORTHWEST</text>
+                <text x="580" y="96">NORTHEAST</text>
+                <text x="455" y="340">HEARTLAND</text>
+                <text x="275" y="618">SOUTHWEST</text>
+                <text x="615" y="612">SOUTHEAST</text>
+              </g>
+            </svg>
+            <div id="mapPinsLayer"></div>
+          </div>
+
+          <div class="map-preview-card" id="mapPreviewCard" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= VIEW 3: AGENT CRM ================= -->
+  <section id="view-crm" class="view-section crm-page" aria-label="Agent CRM Dashboard">
+    <div class="container">
+      <div class="crm-header">
+        <div>
+          <h1 class="crm-title">Agent CRM Workspace</h1>
+          <p class="crm-sub">Real-time buyer tour leads persisted in localStorage · No sign-in required for demo review</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" id="crmBackToBuyBtn">← Back to Search</button>
+          <button type="button" class="btn btn-accent" id="resetDemoBtn">Reset Demo Data</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="crmKpiGrid"></div>
+
+      <div class="crm-charts-grid">
+        <div class="panel-card">
+          <h2 class="panel-title">
+            <span>Lead Pipeline Distribution</span>
+            <span style="font-size:12px; font-weight:600; color:var(--text-muted);" id="pipelineFilterHint">Click a stage to filter</span>
+          </h2>
+          <div class="pipeline-bar" id="pipelineBar"></div>
+          <div class="pipeline-chips" id="pipelineChips"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="panel-title">Lead Sources Breakdown</h2>
+          <div class="source-list" id="sourceChart"></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="crm-toolbar">
+          <input type="search" id="crmSearchInput" class="crm-search" placeholder="Search buyer name, email, or property..." aria-label="Search leads" />
+          <select id="crmStatusFilter" class="filter-select" aria-label="Filter leads by status">
+            <option value="">All Statuses</option>
+            <option value="NEW">New</option>
+            <option value="CONTACTED">Contacted</option>
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="CLOSED">Closed</option>
+          </select>
+          <select id="crmSourceFilter" class="filter-select" aria-label="Filter leads by source">
+            <option value="">All Sources</option>
+            <option value="AI_SEARCH">AI Search</option>
+            <option value="ORGANIC_SEARCH">Organic Search</option>
+            <option value="MAP_PIN">Map Pin</option>
+            <option value="REFERRAL">Referral</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="crmClearFiltersBtn">Reset filters</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="crm-table">
+            <thead>
+              <tr>
+                <th>Buyer</th>
+                <th>Property &amp; Source</th>
+                <th>Preferred Tour</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="crmTableBody"></tbody>
+          </table>
+        </div>
+        <div class="crm-mobile-cards" id="crmMobileCards"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer" id="siteFooter">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex; align-items:center; gap:9px; margin-bottom:10px;">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#C42B27"/>
+              <path d="M8.5 16.2L16 10l7.5 6.2V23a1.5 1.5 0 0 1-1.5 1.5h-4v-5.2h-4v5.2h-4A1.5 1.5 0 0 1 8.5 23v-6.8Z" fill="#FFFFFF"/>
+            </svg>
+            <span class="brand-wordmark" style="font-size:16px;">PropFlow AI</span>
+          </div>
+          <p style="margin:0; font-size:13px; max-width:380px;">A portfolio-ready real-estate marketplace prototype combining warm editorial design, AI natural-language search, real-time mortgage modeling, and an integrated Agent CRM.</p>
+        </div>
+        <div>
+          <h3 class="footer-heading">Explore</h3>
+          <ul class="footer-links">
+            <li><button type="button" data-footer-view="home">Home Showcase</button></li>
+            <li><button type="button" data-footer-view="buy">Buy &amp; Map Search</button></li>
+            <li><button type="button" data-footer-view="crm">Agent CRM Workspace</button></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-heading">Quick AI Queries</h3>
+          <ul class="footer-links">
+            <li><button type="button" data-quick-query="2-bedroom home under $650k with backyard">Backyard homes under $650K</button></li>
+            <li><button type="button" data-quick-query="modern condo under 500k">Modern condos under $500K</button></li>
+            <li><button type="button" data-quick-query="3 bed house with pool">Pool homes with 3+ beds</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>© 2026 PropFlow AI · Gate 1 Interactive Prototype (No backend / no login required)</span>
+        <span>Internal Gate 1 visual review only: sample photos referenced read-only from local template; replace with licensed assets before public deployment.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= PROPERTY DETAIL MODAL ================= -->
+  <div class="modal-backdrop" id="detailModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeadingTitle">
+    <div class="modal-dialog">
+      <div class="modal-topbar">
+        <div class="modal-topbar-title" id="modalHeadingTitle">Property Details</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="hdr-btn" id="modalSaveBtn" aria-pressed="false">Save</button>
+          <button type="button" class="hdr-btn hdr-btn-icon" id="modalCloseBtn" aria-label="Close property details">×</button>
+        </div>
+      </div>
+      <div class="modal-scroll" id="modalContentSlot"></div>
+    </div>
+  </div>
+
+  <!-- ================= RESET CONFIRM MODAL ================= -->
+  <div class="modal-backdrop" id="confirmResetBackdrop" role="dialog" aria-modal="true" aria-labelledby="confirmResetTitle">
+    <div class="confirm-box">
+      <h3 id="confirmResetTitle">Reset Demo Data?</h3>
+      <p>This restores the 5 original sample buyer leads in Agent CRM and clears any leads you submitted during this preview session.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" id="cancelResetBtn">Cancel</button>
+        <button type="button" class="btn btn-accent" id="confirmResetBtn">Reset Leads</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FLOATING PROPFLOW ASSIST (RealAssist DNA) ================= -->
+  <button type="button" class="assist-fab" id="assistFab" aria-label="Open PropFlow Assist" title="Open PropFlow Assist">
+    <svg width="21" height="21" viewBox="0 0 25 25" fill="none" aria-hidden="true">
+      <path d="M12.9 0h-.8C12.1 6.7 6.7 12.1 0 12.1v.8C6.7 12.9 12.1 18.3 12.1 25h.8c0-6.7 5.4-12.1 12.1-12.1v-.8C18.3 12.1 12.9 6.7 12.9 0Z" fill="white"/>
+      <circle cx="20.6" cy="4.8" r="1.4" fill="white"/>
+      <circle cx="20.2" cy="19.8" r="1.9" fill="white"/>
+    </svg>
+  </button>
+
+  <aside class="assist-drawer" id="assistDrawer" aria-label="PropFlow Assist AI Search Helper">
+    <div class="assist-hdr">
+      <div class="assist-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.3L20 10.5l-5.9 2.2L12 19l-2.1-6.3L4 10.5l5.9-2.2L12 2z"/></svg>
+        PropFlow Assist
+      </div>
+      <button type="button" class="assist-close" id="assistCloseBtn" aria-label="Close PropFlow Assist">×</button>
+    </div>
+    <div class="assist-body" id="assistBody">
+      <div class="assist-msg assist-msg--bot">
+        Hi! Describe your ideal home in plain English and I'll extract structured filters and show matching listings on the map.
+      </div>
+      <div class="assist-seeds">
+        <button type="button" class="qp-chip" data-assist-seed="2-bedroom home under $650k with backyard">2-bed under $650k + backyard</button>
+        <button type="button" class="qp-chip" data-assist-seed="modern condo under 500k">Modern condo under $500k</button>
+        <button type="button" class="qp-chip" data-assist-seed="3 bed house with pool">3 bed house with pool</button>
+      </div>
+    </div>
+    <form class="assist-form" id="assistForm">
+      <label for="assistInput" class="sr-only">Ask PropFlow Assist</label>
+      <input type="text" id="assistInput" class="input" style="border-radius:999px; flex:1;" placeholder="e.g. Austin condo under $500k" />
+      <button type="submit" class="btn btn-accent btn-sm" style="height:38px;">Parse</button>
+    </form>
+  </aside>
+
+  <!-- ================= TOAST REGION ================= -->
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ------------------------------------------------------------------
+         1. IMAGE PATHS (READ-ONLY reference to realtor-clone-next assets)
+            NOTE: Internal Gate 1 visual review only. Replace before public deploy.
+         ------------------------------------------------------------------ */
+      const IMG_BASE = "../../realtor-clone-next/public/assets/images/";
+      const GALLERY_INTERIORS = {
+        livingBright: {
+          src: IMG_BASE + "c64e7cccbbd2d71319ac71a8c3840547l-m3082491722rd-w960_h720_d225a199.webp",
+          caption: "Sunlit living room"
+        },
+        livingView: {
+          src: IMG_BASE + "2078f83e81e13fdcdf6c26d7f4c01689l-m938822339od-w_19632f53.webp",
+          caption: "Scenic great room"
+        },
+        foyer: {
+          src: IMG_BASE + "e11e3c4e7221dcde3cdeeae5df9ab57bl-m698408443rd-w_217698aa.webp",
+          caption: "Architectural foyer"
+        },
+        kitchen: {
+          src: IMG_BASE + "e11e3c4e7221dcde3cdeeae5df9ab57bl-m2587296626rd-_41e67043.webp",
+          caption: "Chef's kitchen"
+        },
+        bath: {
+          src: IMG_BASE + "e11e3c4e7221dcde3cdeeae5df9ab57bl-m935402653rd-w_d2dfb69a.webp",
+          caption: "Primary spa bath"
+        },
+        yard: {
+          src: IMG_BASE + "d157d376f73bedbdfd3b87c64575d906l-m1640083557od-_2ffa5484.webp",
+          caption: "Private backyard patio"
+        }
+      };
+
+      const STATUS_LABEL = {
+        FOR_SALE: "For Sale",
+        NEW_LISTING: "New Listing",
+        PRICE_REDUCED: "Price Reduced",
+        PENDING: "Pending"
+      };
+      const TYPE_LABEL = {
+        SINGLE_FAMILY: "House",
+        CONDO: "Condo",
+        TOWNHOUSE: "Townhouse",
+        MULTI_FAMILY: "Multi-Family"
+      };
+      const AMENITY_LABEL = {
+        backyard: "Backyard",
+        pool: "Pool",
+        garage: "Garage",
+        fireplace: "Fireplace",
+        home_office: "Home Office",
+        patio: "Patio",
+        balcony: "Balcony",
+        gym: "Fitness Center",
+        rooftop: "Rooftop Deck",
+        ev_charger: "EV Charger",
+        elevator: "Elevator"
+      };
+      const LEAD_SOURCE_LABEL = {
+        AI_SEARCH: "AI Search",
+        ORGANIC_SEARCH: "Organic Search",
+        MAP_PIN: "Map Pin",
+        REFERRAL: "Referral"
+      };
+      const LEAD_STATUS_LABEL = {
+        NEW: "New",
+        CONTACTED: "Contacted",
+        SCHEDULED: "Scheduled",
+        CLOSED: "Closed"
+      };
+      const TIME_SLOT_LABEL = {
+        MORNING: "Morning (9–12)",
+        AFTERNOON: "Afternoon (12–4)",
+        EVENING: "Evening (4–7)"
+      };
+
+      /* ------------------------------------------------------------------
+         2. CURATED SAMPLE LISTINGS (10 clean fictional US addresses/brokers)
+         ------------------------------------------------------------------ */
+      const SEED_LISTINGS = [
+        {
+          id: "lst-aus-001",
+          title: "Modern Stucco Residence with Glass Garage",
+          address: "1428 Maple Creek Dr",
+          city: "Austin",
+          state: "TX",
+          zipCode: "78704",
+          price: 625000,
+          beds: 3,
+          baths: 2.5,
+          sqft: 1840,
+          yearBuilt: 2021,
+          propertyType: "SINGLE_FAMILY",
+          status: "NEW_LISTING",
+          hoaFeeMonthly: 85,
+          annualPropertyTax: 7600,
+          annualInsuranceEstimate: 1920,
+          description: "Bright architectural residence in South Austin featuring arched windows, an indoor-outdoor living flow, landscaped backyard with shaded patio, and a designer glass-panel two-car garage.",
+          amenities: ["backyard", "garage", "patio", "ev_charger"],
+          photo: IMG_BASE + "64d0fb57ea74bb3a3c3229ef72ef0ad4l-m283084283od-w_c7a3a863.webp",
+          gallery: [
+            { src: IMG_BASE + "64d0fb57ea74bb3a3c3229ef72ef0ad4l-m283084283od-w_c7a3a863.webp", caption: "Front exterior" },
+            GALLERY_INTERIORS.livingBright,
+            GALLERY_INTERIORS.kitchen,
+            GALLERY_INTERIORS.yard
+          ],
+          mapPos: { x: 47, y: 69 },
+          agent: { name: "Hannah Brooks", brokerage: "PropFlow Austin Realty", initials: "HB" },
+          listedDaysAgo: 2,
+          featuredRank: 1
+        },
+        {
+          id: "lst-aus-002",
+          title: "Dusk Brick Mid-Rise Corner Condo",
+          address: "910 Eastside Blvd Unit 404",
+          city: "Austin",
+          state: "TX",
+          zipCode: "78702",
+          price: 445000,
+          beds: 2,
+          baths: 2,
+          sqft: 1180,
+          yearBuilt: 2023,
+          propertyType: "CONDO",
+          status: "FOR_SALE",
+          hoaFeeMonthly: 340,
+          annualPropertyTax: 5200,
+          annualInsuranceEstimate: 1200,
+          description: "Contemporary corner condo steps from cafés and trails. Floor-to-ceiling windows, private balcony, modern kitchen finishes, elevator access, and resident fitness studio.",
+          amenities: ["balcony", "gym", "elevator", "home_office"],
+          photo: IMG_BASE + "6f638b4e01c68dc3e8eb7dee42b7b6a6e-f2803934116rd-w960_h720_9fbd49d1.webp",
+          gallery: [
+            { src: IMG_BASE + "6f638b4e01c68dc3e8eb7dee42b7b6a6e-f2803934116rd-w960_h720_9fbd49d1.webp", caption: "Building exterior" },
+            GALLERY_INTERIORS.livingBright,
+            GALLERY_INTERIORS.kitchen,
+            GALLERY_INTERIORS.bath
+          ],
+          mapPos: { x: 54, y: 74 },
+          agent: { name: "Hannah Brooks", brokerage: "PropFlow Austin Realty", initials: "HB" },
+          listedDaysAgo: 6,
+          featuredRank: 2
+        },
+        {
+          id: "lst-den-001",
+          title: "Ivy-Draped Bungalow & Lush Lawn",
+          address: "312 Birchwood Ave",
+          city: "Denver",
+          state: "CO",
+          zipCode: "80211",
+          price: 589000,
+          beds: 2,
+          baths: 2,
+          sqft: 1520,
+          yearBuilt: 2018,
+          propertyType: "SINGLE_FAMILY",
+          status: "PRICE_REDUCED",
+          hoaFeeMonthly: 0,
+          annualPropertyTax: 4100,
+          annualInsuranceEstimate: 1680,
+          description: "Warm stucco bungalow wrapped in mature greenery with a fenced backyard lawn, French patio doors, cozy fireplace, and flexible home office alcove near neighborhood parks.",
+          amenities: ["backyard", "fireplace", "patio", "home_office"],
+          photo: IMG_BASE + "9e1d2a096a8141473031c9945b7e0e35l-m1426480626od-_a9ea116d.webp",
+          gallery: [
+            { src: IMG_BASE + "9e1d2a096a8141473031c9945b7e0e35l-m1426480626od-_a9ea116d.webp", caption: "Curb view" },
+            GALLERY_INTERIORS.livingView,
+            GALLERY_INTERIORS.yard,
+            GALLERY_INTERIORS.bath
+          ],
+          mapPos: { x: 39, y: 44 },
+          agent: { name: "Marcus Reed", brokerage: "Summit & Stone Group", initials: "MR" },
+          listedDaysAgo: 11,
+          featuredRank: 3
+        },
+        {
+          id: "lst-sdg-001",
+          title: "Hillside Spanish Villa with Private Pool",
+          address: "2840 Canyon View Rd",
+          city: "San Diego",
+          state: "CA",
+          zipCode: "92103",
+          price: 895000,
+          beds: 3,
+          baths: 3,
+          sqft: 2290,
+          yearBuilt: 2019,
+          propertyType: "SINGLE_FAMILY",
+          status: "NEW_LISTING",
+          hoaFeeMonthly: 0,
+          annualPropertyTax: 9800,
+          annualInsuranceEstimate: 2200,
+          description: "Serene Mediterranean retreat framed by mature palms and terraced gardens, anchored by a sparkling saltwater pool, private backyard lounge, and sunlit chef's kitchen.",
+          amenities: ["pool", "backyard", "patio", "fireplace"],
+          photo: IMG_BASE + "80017942a0547693488703420759415fl-m3866294445od-_21bee6f8.webp",
+          gallery: [
+            { src: IMG_BASE + "80017942a0547693488703420759415fl-m3866294445od-_21bee6f8.webp", caption: "Poolside exterior" },
+            GALLERY_INTERIORS.livingView,
+            GALLERY_INTERIORS.kitchen,
+            GALLERY_INTERIORS.bath
+          ],
+          mapPos: { x: 25, y: 66 },
+          agent: { name: "Elena Navarro", brokerage: "Coastal Editorial Homes", initials: "EN" },
+          listedDaysAgo: 1,
+          featuredRank: 4
+        },
+        {
+          id: "lst-den-002",
+          title: "Twilight Modern Bay-Window Townhome",
+          address: "1765 LoHi Terrace",
+          city: "Denver",
+          state: "CO",
+          zipCode: "80202",
+          price: 695000,
+          beds: 3,
+          baths: 2.5,
+          sqft: 2040,
+          yearBuilt: 2022,
+          propertyType: "TOWNHOUSE",
+          status: "FOR_SALE",
+          hoaFeeMonthly: 185,
+          annualPropertyTax: 4850,
+          annualInsuranceEstimate: 1550,
+          description: "Sleek three-story townhome offering dramatic evening curb appeal, attached heated garage, rooftop deck facing the foothills, and open entertainer's kitchen.",
+          amenities: ["garage", "rooftop", "ev_charger", "home_office"],
+          photo: IMG_BASE + "aea53e8e432002d12b5123b1d5d013ecl-m3498189146rd-w960_h720_d1755fad.webp",
+          gallery: [
+            { src: IMG_BASE + "aea53e8e432002d12b5123b1d5d013ecl-m3498189146rd-w960_h720_d1755fad.webp", caption: "Twilight facade" },
+            GALLERY_INTERIORS.livingBright,
+            GALLERY_INTERIORS.kitchen,
+            GALLERY_INTERIORS.bath
+          ],
+          mapPos: { x: 45, y: 39 },
+          agent: { name: "Marcus Reed", brokerage: "Summit & Stone Group", initials: "MR" },
+          listedDaysAgo: 4,
+          featuredRank: 5
+        },
+        {
+          id: "lst-ral-001",
+          title: "Sunset Family Home with Fenced Yard",
+          address: "408 Oakridge Circle",
+          city: "Raleigh",
+          state: "NC",
+          zipCode: "27609",
+          price: 515000,
+          beds: 3,
+          baths: 2,
+          sqft: 1710,
+          yearBuilt: 2016,
+          propertyType: "SINGLE_FAMILY",
+          status: "PRICE_REDUCED",
+          hoaFeeMonthly: 60,
+          annualPropertyTax: 4300,
+          annualInsuranceEstimate: 1450,
+          description: "Move-in-ready Raleigh residence on a quiet tree-lined lot with expansive front lawn, deep backyard garden, attached two-car garage, and warm evening glow.",
+          amenities: ["backyard", "garage", "patio"],
+          photo: IMG_BASE + "8785c4245fd73400cc375cb9e04b63f3l-m114009081od-w_4f114607.webp",
+          gallery: [
+            { src: IMG_BASE + "8785c4245fd73400cc375cb9e04b63f3l-m114009081od-w_4f114607.webp", caption: "Golden hour exterior" },
+            GALLERY_INTERIORS.yard,
+            GALLERY_INTERIORS.livingBright,
+            GALLERY_INTERIORS.kitchen
+          ],
+          mapPos: { x: 72, y: 60 },
+          agent: { name: "Daniel Cho", brokerage: "Carolinas Modern Realty", initials: "DC" },
+          listedDaysAgo: 9,
+          featuredRank: 6
+        },
+        {
+          id: "lst-sea-001",
+          title: "Contemporary Bay-Window Townhouse",
+          address: "2214 Ballard Commons Way",
+          city: "Seattle",
+          state: "WA",
+          zipCode: "98107",
+          price: 825000,
+          beds: 3,
+          baths: 3,
+          sqft: 2180,
+          yearBuilt: 2023,
+          propertyType: "TOWNHOUSE",
+          status: "FOR_SALE",
+          hoaFeeMonthly: 120,
+          annualPropertyTax: 7100,
+          annualInsuranceEstimate: 1620,
+          description: "Elevated contemporary design with crisp white stucco, cedar-accented garage, double-height windows, fireplace lounge, and easy access to Seattle waterfront dining.",
+          amenities: ["garage", "fireplace", "rooftop", "ev_charger"],
+          photo: IMG_BASE + "08a590c0ec97a371ebce96f84e30f2abl-m2048055479rd-w960_h720_4a140d57.webp",
+          gallery: [
+            { src: IMG_BASE + "08a590c0ec97a371ebce96f84e30f2abl-m2048055479rd-w960_h720_4a140d57.webp", caption: "Front elevation" },
+            GALLERY_INTERIORS.livingView,
+            GALLERY_INTERIORS.kitchen,
+            GALLERY_INTERIORS.bath
+          ],
+          mapPos: { x: 26, y: 21 },
+          agent: { name: "Clara Jensen", brokerage: "Pacific Northwest Living", initials: "CJ" },
+          listedDaysAgo: 5,
+          featuredRank: 7
+        },
+        {
+          id: "lst-chi-001",
+          title: "New-Build Dark Brick Urban Condo",
+          address: "550 Fulton Market St Unit 3B",
+          city: "Chicago",
+          state: "IL",
+          zipCode: "60661",
+          price: 485000,
+          beds: 2,
+          baths: 2,
+          sqft: 1265,
+          yearBuilt: 2024,
+          propertyType: "CONDO",
+          status: "NEW_LISTING",
+          hoaFeeMonthly: 390,
+          annualPropertyTax: 6100,
+          annualInsuranceEstimate: 1180,
+          description: "Brand-new boutique brick building featuring industrial-warm interiors, recessed Juliet balcony, elevator lobby, resident gym, and prime walkability.",
+          amenities: ["balcony", "gym", "elevator"],
+          photo: IMG_BASE + "d87630ec3fcbfdbc58f16e1b654d5ccae-f2542757023rd-w960_h720_6727d308.webp",
+          gallery: [
+            { src: IMG_BASE + "d87630ec3fcbfdbc58f16e1b654d5ccae-f2542757023rd-w960_h720_6727d308.webp", caption: "Corner view" },
+            GALLERY_INTERIORS.livingBright,
+            GALLERY_INTERIORS.kitchen,
+            GALLERY_INTERIORS.bath
+          ],
+          mapPos: { x: 61, y: 31 },
+          agent: { name: "Owen Patel", brokerage: "Lakefront Residential", initials: "OP" },
+          listedDaysAgo: 3,
+          featuredRank: 8
+        },
+        {
+          id: "lst-por-001",
+          title: "Sunlit Mediterranean Duplex Estate",
+          address: "1602 Hawthorne Blvd",
+          city: "Portland",
+          state: "OR",
+          zipCode: "97214",
+          price: 745000,
+          beds: 4,
+          baths: 3,
+          sqft: 2480,
+          yearBuilt: 2015,
+          propertyType: "MULTI_FAMILY",
+          status: "PENDING",
+          hoaFeeMonthly: 0,
+          annualPropertyTax: 6900,
+          annualInsuranceEstimate: 1850,
+          description: "Income-ready multi-family residence with terracotta rooflines, manicured front lawn, private backyard courtyard, and dual-unit layout ideal for owner-occupants or investors.",
+          amenities: ["backyard", "garage", "patio", "home_office"],
+          photo: IMG_BASE + "530f45b79659e5ed9c2408e5458319a9l-m466882070od-w_d2095589.webp",
+          gallery: [
+            { src: IMG_BASE + "530f45b79659e5ed9c2408e5458319a9l-m466882070od-w_d2095589.webp", caption: "Duplex exterior" },
+            GALLERY_INTERIORS.yard,
+            GALLERY_INTERIORS.livingView,
+            GALLERY_INTERIORS.kitchen
+          ],
+          mapPos: { x: 23, y: 36 },
+          agent: { name: "Clara Jensen", brokerage: "Pacific Northwest Living", initials: "CJ" },
+          listedDaysAgo: 14,
+          featuredRank: 9
+        },
+        {
+          id: "lst-bos-001",
+          title: "Classic White Manor with Ivy Courtyard",
+          address: "88 Beacon Hill Terrace",
+          city: "Boston",
+          state: "MA",
+          zipCode: "02108",
+          price: 1290000,
+          beds: 4,
+          baths: 3.5,
+          sqft: 3240,
+          yearBuilt: 2020,
+          propertyType: "SINGLE_FAMILY",
+          status: "FOR_SALE",
+          hoaFeeMonthly: 0,
+          annualPropertyTax: 13800,
+          annualInsuranceEstimate: 2700,
+          description: "Timeless clapboard manor behind manicured ivy walls. Grand curved staircase foyer, chef's dark-stone kitchen, dual fireplaces, heated garage, and tranquil terrace.",
+          amenities: ["garage", "fireplace", "patio", "home_office", "backyard"],
+          photo: IMG_BASE + "4739af18cb264784cd96479895232d3dl-m608300406rd-w960_h720_d7fcffb0.webp",
+          gallery: [
+            { src: IMG_BASE + "4739af18cb264784cd96479895232d3dl-m608300406rd-w960_h720_d7fcffb0.webp", caption: "Manor facade" },
+            GALLERY_INTERIORS.foyer,
+            GALLERY_INTERIORS.kitchen,
+            GALLERY_INTERIORS.bath
+          ],
+          mapPos: { x: 77, y: 27 },
+          agent: { name: "Elena Navarro", brokerage: "Heritage Editorial Estates", initials: "EN" },
+          listedDaysAgo: 8,
+          featuredRank: 10
+        }
+      ];
+
+      const BROWSE_CATEGORIES = [
+        { title: "New listings", subtitle: "Fresh on market", img: IMG_BASE + "c64e7cccbbd2d71319ac71a8c3840547l-m3082491722rd-w960_h720_d225a199.webp", action: { statusOnly: "NEW_LISTING" } },
+        { title: "Price reduced", subtitle: "Value opportunities", img: IMG_BASE + "aea53e8e432002d12b5123b1d5d013ecl-m3498189146rd-w960_h720_d1755fad.webp", action: { query: "under $650k" } },
+        { title: "Pool homes", subtitle: "Resort-style living", img: IMG_BASE + "80017942a0547693488703420759415fl-m3866294445od-_21bee6f8.webp", action: { query: "house with pool" } },
+        { title: "With backyard", subtitle: "Outdoor space", img: IMG_BASE + "d157d376f73bedbdfd3b87c64575d906l-m1640083557od-_2ffa5484.webp", action: { query: "home with backyard" } },
+        { title: "Modern condos", subtitle: "Lock-and-leave ease", img: IMG_BASE + "6f638b4e01c68dc3e8eb7dee42b7b6a6e-f2803934116rd-w960_h720_9fbd49d1.webp", action: { propertyType: "CONDO" } },
+        { title: "Townhouses", subtitle: "Multi-level design", img: IMG_BASE + "08a590c0ec97a371ebce96f84e30f2abl-m2048055479rd-w960_h720_4a140d57.webp", action: { propertyType: "TOWNHOUSE" } },
+        { title: "Luxury estates", subtitle: "Architectural icons", img: IMG_BASE + "e11e3c4e7221dcde3cdeeae5df9ab57bl-m2021290163rd-_56cb6065.webp", action: { sortBy: "price_desc" } },
+        { title: "Multi-family", subtitle: "Investor picks", img: IMG_BASE + "be3ecd4793da60f82ce1762a35cd742cc-f2509715108rd-w960_h720_8e04eac7.webp", action: { propertyType: "MULTI_FAMILY" } }
+      ];
+
+      function isoDatePlus(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function buildSeedLeads() {
+        return [
+          {
+            id: "lead-101",
+            listingId: "lst-aus-001",
+            listingTitle: "Modern Stucco Residence with Glass Garage",
+            buyerName: "Liam Harper",
+            buyerEmail: "liam.harper@example.com",
+            buyerPhone: "(512) 555-0148",
+            preferredDate: isoDatePlus(2),
+            preferredTimeSlot: "AFTERNOON",
+            status: "NEW",
+            source: "AI_SEARCH",
+            aiQueryUsed: "3 bed house in Austin under $650k with backyard",
+            createdAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString()
+          },
+          {
+            id: "lead-102",
+            listingId: "lst-sdg-001",
+            listingTitle: "Hillside Spanish Villa with Private Pool",
+            buyerName: "Sophia Alvarez",
+            buyerEmail: "sophia.alvarez@example.com",
+            buyerPhone: "(619) 555-0192",
+            preferredDate: isoDatePlus(3),
+            preferredTimeSlot: "MORNING",
+            status: "NEW",
+            source: "MAP_PIN",
+            aiQueryUsed: null,
+            createdAt: new Date(Date.now() - 6 * 3600 * 1000).toISOString()
+          },
+          {
+            id: "lead-103",
+            listingId: "lst-den-002",
+            listingTitle: "Twilight Modern Bay-Window Townhome",
+            buyerName: "Noah Kim",
+            buyerEmail: "noah.kim@example.com",
+            buyerPhone: "(303) 555-0124",
+            preferredDate: isoDatePlus(4),
+            preferredTimeSlot: "EVENING",
+            status: "CONTACTED",
+            source: "ORGANIC_SEARCH",
+            aiQueryUsed: null,
+            createdAt: new Date(Date.now() - 22 * 3600 * 1000).toISOString()
+          },
+          {
+            id: "lead-104",
+            listingId: "lst-aus-002",
+            listingTitle: "Dusk Brick Mid-Rise Corner Condo",
+            buyerName: "Maya Brooks",
+            buyerEmail: "maya.brooks@example.com",
+            buyerPhone: "(512) 555-0183",
+            preferredDate: isoDatePlus(1),
+            preferredTimeSlot: "MORNING",
+            status: "SCHEDULED",
+            source: "AI_SEARCH",
+            aiQueryUsed: "modern condo under 500k",
+            createdAt: new Date(Date.now() - 36 * 3600 * 1000).toISOString()
+          },
+          {
+            id: "lead-105",
+            listingId: "lst-bos-001",
+            listingTitle: "Classic White Manor with Ivy Courtyard",
+            buyerName: "Ethan Cole",
+            buyerEmail: "ethan.cole@example.com",
+            buyerPhone: "(617) 555-0166",
+            preferredDate: isoDatePlus(5),
+            preferredTimeSlot: "AFTERNOON",
+            status: "CLOSED",
+            source: "REFERRAL",
+            aiQueryUsed: null,
+            createdAt: new Date(Date.now() - 72 * 3600 * 1000).toISOString()
+          }
+        ];
+      }
+
+      /* ------------------------------------------------------------------
+         3. SAFE STORAGE & STATE
+         ------------------------------------------------------------------ */
+      const STORAGE_KEYS = {
+        theme: "propflow_v2_theme",
+        leads: "propflow_v2_leads",
+        saved: "propflow_v2_saved"
+      };
+
+      function safeRead(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeWrite(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore quota */ }
+      }
+
+      const state = {
+        view: "home",
+        theme: safeRead(STORAGE_KEYS.theme, "light") === "dark" ? "dark" : "light",
+        savedIds: Array.isArray(safeRead(STORAGE_KEYS.saved, null)) ? safeRead(STORAGE_KEYS.saved, []) : ["lst-aus-001"],
+        leads: Array.isArray(safeRead(STORAGE_KEYS.leads, null)) ? safeRead(STORAGE_KEYS.leads, null) : buildSeedLeads(),
+        filters: {
+          city: "",
+          minPrice: null,
+          maxPrice: null,
+          minBeds: null,
+          minBaths: null,
+          minSqft: null,
+          propertyType: "",
+          amenities: [],
+          statusOnly: "",
+          savedOnly: false,
+          sortBy: "featured",
+          keyword: ""
+        },
+        aiQuery: "",
+        aiNotice: null, // { kind: 'info'|'warn'|'error', text, mode }
+        hoveredId: null,
+        selectedPinId: null,
+        mapZoom: 1,
+        mobileMapMode: false,
+        loadingSkeleton: false,
+        modal: {
+          open: false,
+          listingId: null,
+          photoIndex: 0,
+          openedFrom: "ORGANIC_SEARCH",
+          tourSubmitted: false,
+          submitting: false,
+          calc: { downPct: 20, apr: 6.5, termYears: 30, taxYr: 6000, insYr: 1600 },
+          selectedDate: isoDatePlus(1)
+        },
+        crm: {
+          search: "",
+          status: "",
+          source: ""
+        }
+      };
+      if (!state.leads || state.leads.length === 0) {
+        state.leads = buildSeedLeads();
+      }
+
+      /* ------------------------------------------------------------------
+         4. UTILITIES
+         ------------------------------------------------------------------ */
+      const usdFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+      const numFmt = new Intl.NumberFormat("en-US");
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function fmtUSD(v) { return usdFmt.format(Number.isFinite(v) ? v : 0); }
+      function fmtCompactPrice(p) {
+        if (p >= 1000000) return "$" + (p / 1000000).toFixed(p % 1000000 === 0 ? 0 : 1) + "M";
+        return "$" + Math.round(p / 1000) + "K";
+      }
+      function calcMortgage(price, downPct, apr, termYears, taxYr, insYr, hoaMo) {
+        const safeDown = Math.min(90, Math.max(0, Number(downPct) || 0));
+        const safeApr = Math.min(15, Math.max(0, Number(apr) || 0));
+        const safeTerm = [10, 15, 20, 30].includes(Number(termYears)) ? Number(termYears) : 30;
+        const loanAmount = Math.max(0, price * (1 - safeDown / 100));
+        const n = safeTerm * 12;
+        let pi = 0;
+        if (safeApr === 0) {
+          pi = loanAmount / n;
+        } else {
+          const r = safeApr / 100 / 12;
+          const pow = Math.pow(1 + r, n);
+          pi = loanAmount * ((r * pow) / (pow - 1));
+        }
+        const taxMo = Math.max(0, Number(taxYr) || 0) / 12;
+        const insMo = Math.max(0, Number(insYr) || 0) / 12;
+        const hoa = Math.max(0, Number(hoaMo) || 0);
+        const total = pi + taxMo + insMo + hoa;
+        return {
+          loanAmount,
+          downAmount: price - loanAmount,
+          pi, taxMo, insMo, hoa,
+          total
+        };
+      }
+      function estimateListingMonthly(l) {
+        return calcMortgage(l.price, 20, 6.5, 30, l.annualPropertyTax, l.annualInsuranceEstimate, l.hoaFeeMonthly).total;
+      }
+
+      function showToast(msg, actionLabel, onAction) {
+        const region = document.getElementById("toastRegion");
+        const el = document.createElement("div");
+        el.className = "toast";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        el.appendChild(span);
+        if (actionLabel && typeof onAction === "function") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toast-action";
+          btn.textContent = actionLabel;
+          btn.addEventListener("click", () => { onAction(); el.remove(); });
+          el.appendChild(btn);
+        }
+        region.appendChild(el);
+        setTimeout(() => { el.remove(); }, 4600);
+      }
+
+      /* ------------------------------------------------------------------
+         5. DETERMINISTIC AI NATURAL-LANGUAGE PARSER (Shared across views)
+         ------------------------------------------------------------------ */
+      const WORD_NUMS = { one: 1, two: 2, three: 3, four: 4, five: 5 };
+      const CITIES = ["Austin", "Denver", "Seattle", "Raleigh", "San Diego", "Boston", "Portland", "Chicago"];
+      const AMENITY_SYNONYMS = [
+        { key: "backyard", words: ["backyard", "back yard", "yard", "garden"] },
+        { key: "pool", words: ["pool", "swimming"] },
+        { key: "garage", words: ["garage", "parking"] },
+        { key: "fireplace", words: ["fireplace"] },
+        { key: "home_office", words: ["home office", "office"] },
+        { key: "patio", words: ["patio", "deck"] },
+        { key: "balcony", words: ["balcony"] },
+        { key: "gym", words: ["gym", "fitness"] },
+        { key: "rooftop", words: ["rooftop", "roof deck"] },
+        { key: "ev_charger", words: ["ev charger", "ev charging"] },
+        { key: "elevator", words: ["elevator"] }
+      ];
+
+      function parseMoneyToken(numStr, unit) {
+        const val = parseFloat(String(numStr).replace(/,/g, ""));
+        if (!Number.isFinite(val)) return null;
+        if (unit && /^m/i.test(unit)) return Math.round(val * 1000000);
+        if (unit && /^k/i.test(unit)) return Math.round(val * 1000);
+        return val < 1000 ? Math.round(val * 1000) : Math.round(val);
+      }
+
+      function parseAiQuery(rawInput) {
+        const originalQuery = String(rawInput || "").trim();
+        if (!originalQuery) {
+          return { originalQuery: "", parsedFilters: {}, chips: [], warnings: [], fallbackUsed: false, parserMode: "RULE_BASED", summary: "" };
+        }
+        if (originalQuery.length > 300) {
+          return { originalQuery, error: "Query is too long (max 300 characters). Try a shorter description." };
+        }
+
+        const q = originalQuery.toLowerCase();
+        const pf = {};
+        const chips = [];
+        const warnings = [];
+
+        // Between price range
+        const betweenRe = /(?:between|from)\s*\$?([\d,.]+)\s*(k|m|million)?\s*(?:and|to|-|–)\s*\$?([\d,.]+)\s*(k|m|million)?/i;
+        const mBet = q.match(betweenRe);
+        if (mBet) {
+          let p1 = parseMoneyToken(mBet[1], mBet[2] || mBet[4]);
+          let p2 = parseMoneyToken(mBet[3], mBet[4] || mBet[2]);
+          if (p1 && p2) {
+            if (p1 > p2) {
+              warnings.push("We swapped your min and max price range to " + fmtUSD(p2) + " – " + fmtUSD(p1) + ".");
+              const tmp = p1; p1 = p2; p2 = tmp;
+            }
+            pf.minPrice = p1;
+            pf.maxPrice = p2;
+          }
+        } else {
+          const mUnder = q.match(/(?:under|below|max|less than|up to|<=?)\s*\$?([\d,.]+)\s*(k|m|million)?/i);
+          if (mUnder) pf.maxPrice = parseMoneyToken(mUnder[1], mUnder[2]);
+          const mOver = q.match(/(?:over|above|min|at least|>=?)\s*\$?([\d,.]+)\s*(k|m|million)?/i);
+          if (mOver) pf.minPrice = parseMoneyToken(mOver[1], mOver[2]);
+        }
+
+        // Beds (number or word)
+        const mBedNum = q.match(/(\d+)\s*\+?\s*-?\s*(?:bed|beds|br|bedroom|bedrooms)\b/i);
+        const mBedWord = q.match(/\b(one|two|three|four|five)\s*-?\s*(?:bed|beds|bedroom|bedrooms)\b/i);
+        if (mBedNum) pf.minBeds = parseInt(mBedNum[1], 10);
+        else if (mBedWord) pf.minBeds = WORD_NUMS[mBedWord[1].toLowerCase()];
+
+        // Baths
+        const mBath = q.match(/(\d+(?:\.\d+)?)\s*\+?\s*-?\s*(?:bath|baths|ba|bathroom|bathrooms)\b/i);
+        if (mBath) pf.minBaths = parseFloat(mBath[1]);
+
+        // Sqft
+        const mSqft = q.match(/(\d{3,5})\s*(?:sqft|sq\s*ft|square feet)\b/i);
+        if (mSqft) pf.minSqft = parseInt(mSqft[1], 10);
+
+        // Property type
+        if (/\b(condo|condos|apartment|loft)\b/i.test(q)) pf.propertyType = "CONDO";
+        else if (/\b(townhouse|townhome|townhomes|rowhouse)\b/i.test(q)) pf.propertyType = "TOWNHOUSE";
+        else if (/\b(multi[\s-]?family|duplex|triplex)\b/i.test(q)) pf.propertyType = "MULTI_FAMILY";
+        else if (/\b(house|home|single[\s-]?family|bungalow|villa|manor)\b/i.test(q)) pf.propertyType = "SINGLE_FAMILY";
+
+        // City
+        for (const c of CITIES) {
+          if (q.includes(c.toLowerCase())) { pf.city = c; break; }
+        }
+
+        // Amenities
+        const amenities = [];
+        for (const a of AMENITY_SYNONYMS) {
+          if (a.words.some((w) => q.includes(w))) amenities.push(a.key);
+        }
+        if (amenities.length) pf.amenities = amenities;
+
+        // Build chips
+        if (pf.city) chips.push({ key: "city", label: pf.city, value: pf.city });
+        if (pf.minPrice != null) chips.push({ key: "minPrice", label: "Over " + fmtCompactPrice(pf.minPrice), value: pf.minPrice });
+        if (pf.maxPrice != null) chips.push({ key: "maxPrice", label: "Under " + fmtCompactPrice(pf.maxPrice), value: pf.maxPrice });
+        if (pf.minBeds != null) chips.push({ key: "minBeds", label: pf.minBeds + "+ Beds", value: pf.minBeds });
+        if (pf.minBaths != null) chips.push({ key: "minBaths", label: pf.minBaths + "+ Baths", value: pf.minBaths });
+        if (pf.minSqft != null) chips.push({ key: "minSqft", label: numFmt.format(pf.minSqft) + "+ sqft", value: pf.minSqft });
+        if (pf.propertyType) chips.push({ key: "propertyType", label: TYPE_LABEL[pf.propertyType], value: pf.propertyType });
+        if (pf.amenities) {
+          pf.amenities.forEach((ak) => chips.push({ key: "amenity", label: AMENITY_LABEL[ak] || ak, value: ak }));
+        }
+
+        const hasStructured = chips.length > 0;
+        if (!hasStructured) {
+          warnings.push('We couldn\'t detect structured filters from "' + originalQuery + '". Showing all listings — try beds, city, budget, or amenities.');
+          return {
+            originalQuery,
+            parsedFilters: {},
+            chips: [],
+            warnings,
+            fallbackUsed: true,
+            parserMode: "RULE_BASED",
+            summary: ""
+          };
+        }
+
+        return {
+          originalQuery,
+          parsedFilters: pf,
+          chips,
+          warnings,
+          fallbackUsed: false,
+          parserMode: "RULE_BASED",
+          summary: "AI parsed " + chips.length + (chips.length === 1 ? " filter" : " filters") + " from your query."
+        };
+      }
+
+      /* ------------------------------------------------------------------
+         6. FILTERING & SORTING
+         ------------------------------------------------------------------ */
+      function getFilteredListings() {
+        const f = state.filters;
+        const arr = SEED_LISTINGS.filter((l) => {
+          if (f.city && l.city !== f.city) return false;
+          if (f.minPrice != null && l.price < f.minPrice) return false;
+          if (f.maxPrice != null && l.price > f.maxPrice) return false;
+          if (f.minBeds != null && l.beds < f.minBeds) return false;
+          if (f.minBaths != null && l.baths < f.minBaths) return false;
+          if (f.minSqft != null && l.sqft < f.minSqft) return false;
+          if (f.propertyType && l.propertyType !== f.propertyType) return false;
+          if (f.statusOnly && l.status !== f.statusOnly) return false;
+          if (f.savedOnly && !state.savedIds.includes(l.id)) return false;
+          if (f.amenities && f.amenities.length) {
+            for (const a of f.amenities) {
+              if (!l.amenities.includes(a)) return false;
+            }
+          }
+          return true;
+        });
+
+        const sorted = arr.slice();
+        if (f.sortBy === "price_asc") sorted.sort((a, b) => a.price - b.price);
+        else if (f.sortBy === "price_desc") sorted.sort((a, b) => b.price - a.price);
+        else if (f.sortBy === "newest") sorted.sort((a, b) => a.listedDaysAgo - b.listedDaysAgo);
+        else if (f.sortBy === "beds_desc") sorted.sort((a, b) => b.beds - a.beds || a.price - b.price);
+        else if (f.sortBy === "sqft_desc") sorted.sort((a, b) => b.sqft - a.sqft);
+        else sorted.sort((a, b) => a.featuredRank - b.featuredRank);
+        return sorted;
+      }
+
+      /* ------------------------------------------------------------------
+         7. RENDERING HELPERS
+         ------------------------------------------------------------------ */
+      function setTheme(theme) {
+        state.theme = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        safeWrite(STORAGE_KEYS.theme, state.theme);
+        const btn = document.getElementById("themeToggleBtn");
+        const icon = document.getElementById("themeIcon");
+        if (state.theme === "dark") {
+          btn.setAttribute("aria-label", "Switch to light mode");
+          icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+        } else {
+          btn.setAttribute("aria-label", "Switch to dark mode");
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
+      function switchView(view) {
+        state.view = view;
+        document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+        document.getElementById("view-" + view).classList.add("active");
+        document.querySelectorAll("[data-view-btn]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-view-btn") === view));
+        });
+        document.getElementById("siteFooter").style.display = view === "buy" ? "none" : "block";
+        window.scrollTo({ top: 0, behavior: "instant" });
+        if (view === "buy") renderBuyView();
+        if (view === "crm") renderCrmView();
+      }
+
+      function updateHeaderBadges() {
+        const newCount = state.leads.filter((l) => l.status === "NEW").length;
+        const badge = document.getElementById("headerNewBadge");
+        badge.textContent = String(newCount);
+        badge.style.display = newCount > 0 ? "inline-flex" : "none";
+        document.getElementById("headerSavedLabel").textContent = "Saved (" + state.savedIds.length + ")";
+      }
+
+      function wireImgFallback(container) {
+        container.querySelectorAll("img").forEach((img) => {
+          img.addEventListener("error", function () {
+            const wrap = img.closest(".img-wrap");
+            if (wrap) wrap.classList.add("img-error");
+          }, { once: true });
+        });
+      }
+
+      function buildCardHTML(l, opts) {
+        const saved = state.savedIds.includes(l.id);
+        const est = estimateListingMonthly(l);
+        const amenities = l.amenities.slice(0, 3).map((a) => '<span class="amenity-mini">' + esc(AMENITY_LABEL[a] || a) + "</span>").join("");
+        const extra = l.amenities.length > 3 ? '<span class="amenity-mini">+' + (l.amenities.length - 3) + "</span>" : "";
+        const hi = state.hoveredId === l.id || state.selectedPinId === l.id ? " highlighted" : "";
+        const compact = opts && opts.compact;
+        return (
+          '<article class="prop-card' + hi + '" data-card-id="' + esc(l.id) + '" tabindex="0" aria-label="' + esc(l.title + ", " + fmtUSD(l.price)) + '">' +
+            '<div class="img-wrap card-media">' +
+              '<img src="' + esc(l.photo) + '" alt="' + esc(l.title) + '" loading="lazy" />' +
+              '<div class="img-fallback-label">' + esc(l.city + ", " + l.state) + " · " + esc(TYPE_LABEL[l.propertyType]) + "</div>" +
+              '<span class="card-badge"><span class="status-dot dot-' + esc(l.status) + '"></span>' + esc(STATUS_LABEL[l.status]) + "</span>" +
+              '<button type="button" class="card-save' + (saved ? " saved" : "") + '" data-save-id="' + esc(l.id) + '" aria-pressed="' + saved + '" aria-label="' + (saved ? "Remove from saved" : "Save home") + '">' +
+                '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' +
+              "</button>" +
+              '<span class="card-type-pill">' + esc(TYPE_LABEL[l.propertyType]) + "</span>" +
+            "</div>" +
+            '<div class="card-body">' +
+              '<div class="card-price-row">' +
+                '<span class="card-price tabular">' + fmtUSD(l.price) + "</span>" +
+                '<span class="card-est tabular">Est. ' + fmtUSD(est) + "/mo</span>" +
+              "</div>" +
+              '<div class="card-specs tabular">' +
+                "<strong>" + l.beds + "</strong> <span>bed</span> · " +
+                "<strong>" + l.baths + "</strong> <span>bath</span> · " +
+                "<strong>" + numFmt.format(l.sqft) + "</strong> <span>sqft</span>" +
+              "</div>" +
+              '<div class="card-address">' + esc(l.address + ", " + l.city + ", " + l.state + " " + l.zipCode) + "</div>" +
+              (compact ? "" : '<div class="card-amenities">' + amenities + extra + "</div>") +
+              '<div class="card-footer">' +
+                '<span class="card-agent-mini">' + esc(l.agent.brokerage) + "</span>" +
+                '<button type="button" class="btn btn-outline btn-sm" data-open-id="' + esc(l.id) + '">View Details</button>' +
+              "</div>" +
+            "</div>" +
+          "</article>"
+        );
+      }
+
+      function renderHomeView() {
+        const pop = document.getElementById("popularHomesGrid");
+        pop.innerHTML = SEED_LISTINGS.slice(0, 4).map((l) => buildCardHTML(l, { compact: true })).join("");
+        wireImgFallback(pop);
+        bindCardInteractions(pop, "ORGANIC_SEARCH");
+
+        const browse = document.getElementById("browseCategoriesGrid");
+        browse.innerHTML = BROWSE_CATEGORIES.map((c, idx) =>
+          '<button type="button" class="cat-card img-wrap" data-cat-idx="' + idx + '">' +
+            '<img src="' + esc(c.img) + '" alt="' + esc(c.title) + '" loading="lazy" />' +
+            '<div class="img-fallback-label">' + esc(c.title) + "</div>" +
+            '<div class="cat-overlay">' +
+              '<div class="cat-title">' + esc(c.title) + "</div>" +
+              '<div class="cat-count">' + esc(c.subtitle) + "</div>" +
+            "</div>" +
+          "</button>"
+        ).join("");
+        wireImgFallback(browse);
+        browse.querySelectorAll("[data-cat-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cat = BROWSE_CATEGORIES[Number(btn.getAttribute("data-cat-idx"))];
+            resetFilters(true);
+            if (cat.action.query) {
+              applyAiSearch(cat.action.query, { switchToBuy: true });
+              return;
+            }
+            if (cat.action.propertyType) state.filters.propertyType = cat.action.propertyType;
+            if (cat.action.statusOnly) state.filters.statusOnly = cat.action.statusOnly;
+            if (cat.action.sortBy) state.filters.sortBy = cat.action.sortBy;
+            switchView("buy");
+          });
+        });
+      }
+
+      function syncFilterControls() {
+        const f = state.filters;
+        const setSel = (id, val) => {
+          const el = document.getElementById(id);
+          el.value = val == null ? "" : String(val);
+          el.classList.toggle("active", Boolean(el.value) && !(id === "filterSort" && el.value === "featured"));
+        };
+        setSel("filterCity", f.city);
+        setSel("filterMaxPrice", f.maxPrice);
+        setSel("filterBeds", f.minBeds);
+        setSel("filterBaths", f.minBaths);
+        setSel("filterType", f.propertyType);
+        setSel("filterSort", f.sortBy);
+        const sb = document.getElementById("filterSavedBtn");
+        sb.classList.toggle("active", f.savedOnly);
+        sb.setAttribute("aria-pressed", String(f.savedOnly));
+        sb.textContent = "Saved (" + state.savedIds.length + ")";
+        document.getElementById("buySearchInput").value = state.aiQuery;
+      }
+
+      function buildChips() {
+        const f = state.filters;
+        const chips = [];
+        if (f.statusOnly) chips.push({ key: "statusOnly", label: STATUS_LABEL[f.statusOnly] || f.statusOnly });
+        if (f.city) chips.push({ key: "city", label: f.city });
+        if (f.minPrice != null) chips.push({ key: "minPrice", label: "Over " + fmtCompactPrice(f.minPrice) });
+        if (f.maxPrice != null) chips.push({ key: "maxPrice", label: "Under " + fmtCompactPrice(f.maxPrice) });
+        if (f.minBeds != null) chips.push({ key: "minBeds", label: f.minBeds + "+ Beds" });
+        if (f.minBaths != null) chips.push({ key: "minBaths", label: f.minBaths + "+ Baths" });
+        if (f.minSqft != null) chips.push({ key: "minSqft", label: numFmt.format(f.minSqft) + "+ sqft" });
+        if (f.propertyType) chips.push({ key: "propertyType", label: TYPE_LABEL[f.propertyType] });
+        if (f.savedOnly) chips.push({ key: "savedOnly", label: "Saved Homes" });
+        (f.amenities || []).forEach((a) => chips.push({ key: "amenity", value: a, label: AMENITY_LABEL[a] || a }));
+        return chips;
+      }
+
+      function renderBuyView() {
+        syncFilterControls();
+
+        // Notice
+        const noticeSlot = document.getElementById("aiNoticeSlot");
+        if (state.aiNotice) {
+          const cls = state.aiNotice.kind === "error" ? "ai-notice--error" : state.aiNotice.kind === "warn" ? "ai-notice--warn" : "ai-notice--info";
+          noticeSlot.innerHTML =
+            '<div class="ai-notice ' + cls + '">' +
+              "<span>" + esc(state.aiNotice.text) + "</span>" +
+              (state.aiNotice.mode ? '<span class="parser-tag">' + esc(state.aiNotice.mode) + "</span>" : "") +
+            "</div>";
+        } else {
+          noticeSlot.innerHTML = "";
+        }
+
+        // Chips
+        const chips = buildChips();
+        const chipsRow = document.getElementById("activeChipsRow");
+        chipsRow.innerHTML = chips.map((c) =>
+          '<span class="active-chip">' +
+            esc(c.label) +
+            '<button type="button" data-rm-key="' + esc(c.key) + '" data-rm-val="' + esc(c.value || "") + '" aria-label="Remove filter ' + esc(c.label) + '">×</button>' +
+          "</span>"
+        ).join("");
+        chipsRow.querySelectorAll("button").forEach((b) => {
+          b.addEventListener("click", () => {
+            const k = b.getAttribute("data-rm-key");
+            const v = b.getAttribute("data-rm-val");
+            if (k === "city") state.filters.city = "";
+            else if (k === "minPrice") state.filters.minPrice = null;
+            else if (k === "maxPrice") state.filters.maxPrice = null;
+            else if (k === "minBeds") state.filters.minBeds = null;
+            else if (k === "minBaths") state.filters.minBaths = null;
+            else if (k === "minSqft") state.filters.minSqft = null;
+            else if (k === "propertyType") state.filters.propertyType = "";
+            else if (k === "statusOnly") state.filters.statusOnly = "";
+            else if (k === "savedOnly") state.filters.savedOnly = false;
+            else if (k === "amenity") state.filters.amenities = state.filters.amenities.filter((x) => x !== v);
+            state.selectedPinId = null;
+            renderBuyView();
+          });
+        });
+
+        const grid = document.getElementById("listingsGrid");
+        const countEl = document.getElementById("resultsCount");
+        const mapPinsLayer = document.getElementById("mapPinsLayer");
+        const mapLegend = document.getElementById("mapLegend");
+
+        if (state.loadingSkeleton) {
+          countEl.textContent = "Loading homes…";
+          mapLegend.textContent = "Refreshing map…";
+          grid.innerHTML = Array.from({ length: 4 }).map(() =>
+            '<div class="skel-card"><div class="skel skel-img"></div><div class="skel-body">' +
+              '<div class="skel" style="height:22px;width:45%;"></div>' +
+              '<div class="skel" style="height:14px;width:75%;"></div>' +
+              '<div class="skel" style="height:14px;width:62%;"></div>' +
+            "</div></div>"
+          ).join("");
+          mapPinsLayer.innerHTML = "";
+          document.getElementById("mapPreviewCard").classList.remove("visible");
+          return;
+        }
+
+        const list = getFilteredListings();
+        countEl.textContent = list.length === 0
+          ? "No homes found"
+          : list.length === 1
+            ? "1 home matches your search"
+            : list.length + " homes match your search";
+        mapLegend.textContent = list.length + (list.length === 1 ? " pin shown" : " pins shown");
+
+        if (list.length === 0) {
+          grid.innerHTML =
+            '<div class="empty-state">' +
+              '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--text-muted); margin:0 auto;" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>' +
+              "<h3>No homes match your filters.</h3>" +
+              "<p>Try widening your price range, removing a filter chip, or resetting to explore all 10 curated homes.</p>" +
+              '<button type="button" class="btn btn-primary" id="emptyResetBtn">Clear all filters</button>' +
+            "</div>";
+          document.getElementById("emptyResetBtn").addEventListener("click", () => {
+            resetFilters(false);
+            renderBuyView();
+          });
+          mapPinsLayer.innerHTML = "";
+          renderMapPreview(null);
+          return;
+        }
+
+        grid.innerHTML = list.map((l) => buildCardHTML(l)).join("");
+        wireImgFallback(grid);
+        bindCardInteractions(grid, state.aiQuery ? "AI_SEARCH" : "ORGANIC_SEARCH");
+
+        // Render Map Pins
+        mapPinsLayer.innerHTML = list.map((l) => {
+          const active = state.hoveredId === l.id || state.selectedPinId === l.id;
+          return '<button type="button" class="map-pin tabular' + (active ? " active" : "") + '" data-pin-id="' + esc(l.id) + '" style="left:' + l.mapPos.x + '%; top:' + l.mapPos.y + '%;" aria-label="' + esc(l.title + " " + fmtUSD(l.price)) + '">' + fmtCompactPrice(l.price) + "</button>";
+        }).join("");
+
+        mapPinsLayer.querySelectorAll("[data-pin-id]").forEach((pin) => {
+          const id = pin.getAttribute("data-pin-id");
+          pin.addEventListener("mouseenter", () => setHoverSync(id, true));
+          pin.addEventListener("mouseleave", () => setHoverSync(null, false));
+          pin.addEventListener("focus", () => setHoverSync(id, true));
+          pin.addEventListener("blur", () => setHoverSync(null, false));
+          pin.addEventListener("click", () => {
+            state.selectedPinId = id;
+            setHoverSync(id, true);
+            const card = document.querySelector('#listingsGrid [data-card-id="' + id + '"]');
+            if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+        });
+
+        const previewListing = state.selectedPinId ? list.find((x) => x.id === state.selectedPinId) : null;
+        renderMapPreview(previewListing || null);
+      }
+
+      function setHoverSync(id, showPreview) {
+        state.hoveredId = id;
+        document.querySelectorAll("#listingsGrid .prop-card").forEach((c) => {
+          const cid = c.getAttribute("data-card-id");
+          c.classList.toggle("highlighted", cid === id || cid === state.selectedPinId);
+        });
+        document.querySelectorAll("#mapPinsLayer .map-pin").forEach((p) => {
+          const pid = p.getAttribute("data-pin-id");
+          p.classList.toggle("active", pid === id || pid === state.selectedPinId);
+        });
+        const targetId = id || state.selectedPinId;
+        if (targetId && (showPreview || state.selectedPinId)) {
+          const item = SEED_LISTINGS.find((x) => x.id === targetId);
+          renderMapPreview(item || null);
+        } else {
+          renderMapPreview(null);
+        }
+      }
+
+      function renderMapPreview(l) {
+        const box = document.getElementById("mapPreviewCard");
+        if (!l) {
+          box.classList.remove("visible");
+          box.innerHTML = "";
+          return;
+        }
+        box.classList.add("visible");
+        box.innerHTML =
+          '<button type="button" class="mp-close" id="mpCloseBtn" aria-label="Close map preview">×</button>' +
+          '<div class="img-wrap mp-thumb">' +
+            '<img src="' + esc(l.photo) + '" alt="' + esc(l.title) + '" />' +
+            '<div class="img-fallback-label">' + esc(l.city) + "</div>" +
+          "</div>" +
+          '<div class="mp-info">' +
+            '<div class="mp-price tabular">' + fmtUSD(l.price) + "</div>" +
+            '<div class="mp-title">' + esc(l.title) + "</div>" +
+            '<div class="mp-meta tabular">' + l.beds + " bd · " + l.baths + " ba · " + esc(l.city + ", " + l.state) + "</div>" +
+          "</div>" +
+          '<button type="button" class="btn btn-primary btn-sm" id="mpOpenBtn">Details</button>';
+        wireImgFallback(box);
+        document.getElementById("mpCloseBtn").addEventListener("click", () => {
+          state.selectedPinId = null;
+          setHoverSync(null, false);
+        });
+        document.getElementById("mpOpenBtn").addEventListener("click", () => openDetailModal(l.id, "MAP_PIN"));
+      }
+
+      function bindCardInteractions(container, defaultSource) {
+        container.querySelectorAll("[data-save-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute("data-save-id");
+            toggleSave(id, btn);
+          });
+        });
+        container.querySelectorAll("[data-open-id]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openDetailModal(btn.getAttribute("data-open-id"), defaultSource);
+          });
+        });
+        container.querySelectorAll(".prop-card").forEach((card) => {
+          const id = card.getAttribute("data-card-id");
+          card.addEventListener("click", () => openDetailModal(id, defaultSource));
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openDetailModal(id, defaultSource);
+            }
+          });
+          if (container.id === "listingsGrid") {
+            card.addEventListener("mouseenter", () => setHoverSync(id, true));
+            card.addEventListener("mouseleave", () => setHoverSync(null, false));
+          }
+        });
+      }
+
+      function toggleSave(id, btnEl) {
+        const idx = state.savedIds.indexOf(id);
+        let added = false;
+        if (idx >= 0) state.savedIds.splice(idx, 1);
+        else { state.savedIds.push(id); added = true; }
+        safeWrite(STORAGE_KEYS.saved, state.savedIds);
+        updateHeaderBadges();
+        if (btnEl) {
+          btnEl.classList.toggle("saved", added);
+          btnEl.setAttribute("aria-pressed", String(added));
+          if (added) { btnEl.classList.remove("pop"); void btnEl.offsetWidth; btnEl.classList.add("pop"); }
+        }
+        // sync modal button if open
+        if (state.modal.open && state.modal.listingId === id) {
+          const msb = document.getElementById("modalSaveBtn");
+          msb.textContent = added ? "Saved" : "Save";
+          msb.setAttribute("aria-pressed", String(added));
+        }
+        if (state.view === "buy" && state.filters.savedOnly) renderBuyView();
+        else if (state.view === "buy") syncFilterControls();
+        if (state.view === "home") renderHomeView();
+        showToast(added ? "Saved home to your shortlist." : "Removed home from saved list.");
+      }
+
+      function resetFilters(silent) {
+        state.filters = {
+          city: "", minPrice: null, maxPrice: null, minBeds: null, minBaths: null, minSqft: null,
+          propertyType: "", amenities: [], statusOnly: "", savedOnly: false, sortBy: "featured", keyword: ""
+        };
+        state.aiQuery = "";
+        state.aiNotice = null;
+        state.selectedPinId = null;
+        if (!silent && state.view === "buy") renderBuyView();
+      }
+
+      function applyAiSearch(rawQuery, opts) {
+        const res = parseAiQuery(rawQuery);
+        if (res.error) {
+          state.aiNotice = { kind: "error", text: res.error, mode: "" };
+          if (opts && opts.switchToBuy) switchView("buy");
+          else renderBuyView();
+          return res;
+        }
+        resetFilters(true);
+        state.aiQuery = res.originalQuery;
+        if (!res.originalQuery) {
+          state.aiNotice = null;
+        } else if (res.fallbackUsed) {
+          state.aiNotice = { kind: "warn", text: res.warnings[0], mode: res.parserMode };
+        } else {
+          const pf = res.parsedFilters;
+          if (pf.city) state.filters.city = pf.city;
+          if (pf.minPrice != null) state.filters.minPrice = pf.minPrice;
+          if (pf.maxPrice != null) state.filters.maxPrice = pf.maxPrice;
+          if (pf.minBeds != null) state.filters.minBeds = pf.minBeds;
+          if (pf.minBaths != null) state.filters.minBaths = pf.minBaths;
+          if (pf.minSqft != null) state.filters.minSqft = pf.minSqft;
+          if (pf.propertyType) state.filters.propertyType = pf.propertyType;
+          if (pf.amenities) state.filters.amenities = pf.amenities.slice();
+          const msg = res.warnings.length ? res.summary + " " + res.warnings.join(" ") : res.summary;
+          state.aiNotice = { kind: res.warnings.length ? "warn" : "info", text: msg, mode: res.parserMode };
+        }
+        if (opts && opts.switchToBuy) switchView("buy");
+        else renderBuyView();
+        return res;
+      }
+
+      /* ------------------------------------------------------------------
+         8. PROPERTY DETAIL MODAL + MORTGAGE CALCULATOR + SCHEDULE A TOUR
+         ------------------------------------------------------------------ */
+      function buildTourDateOptions() {
+        const out = [];
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const moNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        for (let i = 1; i <= 5; i++) {
+          const d = new Date();
+          d.setDate(d.getDate() + i);
+          out.push({
+            iso: d.toISOString().slice(0, 10),
+            day: dayNames[d.getDay()],
+            label: moNames[d.getMonth()] + " " + d.getDate()
+          });
+        }
+        return out;
+      }
+
+      function openDetailModal(listingId, source) {
+        const l = SEED_LISTINGS.find((x) => x.id === listingId);
+        if (!l) return;
+        state.modal = {
+          open: true,
+          listingId: l.id,
+          photoIndex: 0,
+          openedFrom: source || (state.aiQuery ? "AI_SEARCH" : "ORGANIC_SEARCH"),
+          tourSubmitted: false,
+          submitting: false,
+          calc: {
+            downPct: 20,
+            apr: 6.5,
+            termYears: 30,
+            taxYr: l.annualPropertyTax,
+            insYr: l.annualInsuranceEstimate
+          },
+          selectedDate: isoDatePlus(1)
+        };
+        renderDetailModal();
+        document.getElementById("detailModalBackdrop").classList.add("open");
+        document.body.style.overflow = "hidden";
+        document.getElementById("modalCloseBtn").focus();
+      }
+
+      function closeDetailModal() {
+        state.modal.open = false;
+        document.getElementById("detailModalBackdrop").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      function renderMortgageUI(l) {
+        const c = state.modal.calc;
+        const m = calcMortgage(l.price, c.downPct, c.apr, c.termYears, c.taxYr, c.insYr, l.hoaFeeMonthly);
+        document.getElementById("calcMonthlyTotal").textContent = fmtUSD(m.total);
+        document.getElementById("calcLoanAmt").textContent = "Loan: " + fmtUSD(m.loanAmount);
+        document.getElementById("calcDownOut").textContent = c.downPct + "% (" + fmtUSD(m.downAmount) + ")";
+        document.getElementById("calcAprOut").textContent = Number(c.apr).toFixed(2).replace(/\.00$/, "") + "%";
+
+        const parts = [
+          { id: "pi", val: m.pi, color: "var(--chart-pi)" },
+          { id: "tax", val: m.taxMo, color: "var(--chart-tax)" },
+          { id: "ins", val: m.insMo, color: "var(--chart-ins)" },
+          { id: "hoa", val: m.hoa, color: "var(--chart-hoa)" }
+        ];
+        const total = Math.max(1, m.total);
+        const circ = 2 * Math.PI * 56;
+        let offset = 0;
+        const svg = document.getElementById("donutSvg");
+        let segs = '<circle cx="73" cy="73" r="56" fill="none" stroke="var(--chart-track)" stroke-width="18"/>';
+        parts.forEach((p) => {
+          const frac = p.val / total;
+          const dash = frac * circ;
+          if (dash > 0.5) {
+            segs += '<circle cx="73" cy="73" r="56" fill="none" stroke="' + p.color + '" stroke-width="18" stroke-dasharray="' + dash.toFixed(2) + " " + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '"/>';
+          }
+          offset += dash;
+        });
+        svg.innerHTML = segs;
+
+        document.getElementById("legPiVal").textContent = fmtUSD(m.pi);
+        document.getElementById("legTaxVal").textContent = fmtUSD(m.taxMo);
+        document.getElementById("legInsVal").textContent = fmtUSD(m.insMo);
+        document.getElementById("legHoaVal").textContent = l.hoaFeeMonthly > 0 ? fmtUSD(m.hoa) : "$0 (No HOA)";
+      }
+
+      function renderDetailModal() {
+        const l = SEED_LISTINGS.find((x) => x.id === state.modal.listingId);
+        if (!l) return;
+        const saved = state.savedIds.includes(l.id);
+        document.getElementById("modalHeadingTitle").textContent = l.address + ", " + l.city + ", " + l.state + " " + l.zipCode;
+        const msb = document.getElementById("modalSaveBtn");
+        msb.textContent = saved ? "Saved" : "Save";
+        msb.setAttribute("aria-pressed", String(saved));
+
+        const g = l.gallery[state.modal.photoIndex];
+        const dateOpts = buildTourDateOptions();
+        const pricePerSqft = Math.round(l.price / l.sqft);
+        const estMo = estimateListingMonthly(l);
+
+        const slot = document.getElementById("modalContentSlot");
+        slot.innerHTML =
+          '<div class="detail-layout">' +
+            '<div>' +
+              '<div class="img-wrap gallery-stage">' +
+                '<img id="modalMainImg" src="' + esc(g.src) + '" alt="' + esc(l.title + " — " + g.caption) + '" />' +
+                '<div class="img-fallback-label">' + esc(g.caption) + "</div>" +
+                '<button type="button" class="gal-btn gal-prev" id="galPrevBtn" aria-label="Previous photo">‹</button>' +
+                '<button type="button" class="gal-btn gal-next" id="galNextBtn" aria-label="Next photo">›</button>' +
+                '<span class="gal-caption" id="galCaption">' + esc(g.caption) + "</span>" +
+                '<span class="gal-counter tabular" id="galCounter">' + (state.modal.photoIndex + 1) + " / " + l.gallery.length + "</span>" +
+              "</div>" +
+              '<div class="gal-thumbs" role="group" aria-label="Gallery thumbnails">' +
+                l.gallery.map((ph, i) =>
+                  '<button type="button" class="gal-thumb img-wrap' + (i === state.modal.photoIndex ? " active" : "") + '" data-gal-idx="' + i + '" aria-label="View photo ' + (i + 1) + '">' +
+                    '<img src="' + esc(ph.src) + '" alt="' + esc(ph.caption) + '" />' +
+                    '<div class="img-fallback-label">' + (i + 1) + "</div>" +
+                  "</button>"
+                ).join("") +
+              "</div>" +
+
+              '<div class="detail-price-block">' +
+                '<div style="display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;">' +
+                  '<span class="card-badge" style="position:static; box-shadow:none; border:1px solid var(--border-strong); background:var(--bg-sunken); color:var(--text-primary);"><span class="status-dot dot-' + esc(l.status) + '"></span>' + esc(STATUS_LABEL[l.status]) + "</span>" +
+                  '<span style="font-size:12.5px; color:var(--text-muted); font-weight:600;">Est. ' + fmtUSD(estMo) + "/mo · " + esc(TYPE_LABEL[l.propertyType]) + "</span>" +
+                "</div>" +
+                '<div class="detail-price tabular">' + fmtUSD(l.price) + "</div>" +
+                '<div class="detail-address">' + esc(l.title + " · " + l.address + ", " + l.city + ", " + l.state + " " + l.zipCode) + "</div>" +
+              "</div>" +
+
+              '<div class="facts-grid">' +
+                '<div class="fact-tile"><div class="fact-val tabular">' + l.beds + '</div><div class="fact-lbl">Bedrooms</div></div>' +
+                '<div class="fact-tile"><div class="fact-val tabular">' + l.baths + '</div><div class="fact-lbl">Bathrooms</div></div>' +
+                '<div class="fact-tile"><div class="fact-val tabular">' + numFmt.format(l.sqft) + ' sqft</div><div class="fact-lbl">Living Area</div></div>' +
+                '<div class="fact-tile"><div class="fact-val tabular">' + l.yearBuilt + '</div><div class="fact-lbl">Year Built</div></div>' +
+                '<div class="fact-tile"><div class="fact-val tabular">' + (l.hoaFeeMonthly > 0 ? fmtUSD(l.hoaFeeMonthly) + "/mo" : "No HOA") + '</div><div class="fact-lbl">HOA Fee</div></div>' +
+                '<div class="fact-tile"><div class="fact-val tabular">$' + numFmt.format(pricePerSqft) + '</div><div class="fact-lbl">Per Sq Ft</div></div>' +
+              "</div>" +
+
+              '<div class="detail-section">' +
+                "<h3>About this home</h3>" +
+                '<p style="margin:0; color:var(--text-secondary); line-height:1.6;">' + esc(l.description) + "</p>" +
+              "</div>" +
+
+              '<div class="detail-section">' +
+                "<h3>Features &amp; amenities</h3>" +
+                '<div class="amenities-grid">' + l.amenities.map((a) => '<span class="amenity-chip">' + esc(AMENITY_LABEL[a] || a) + "</span>").join("") + "</div>" +
+              "</div>" +
+
+              '<div class="detail-section" id="modalCalculatorSection">' +
+                "<h3>Monthly payment calculator</h3>" +
+                '<div class="calc-box">' +
+                  '<div class="calc-top">' +
+                    '<div class="donut-wrap">' +
+                      '<svg id="donutSvg" width="146" height="146" viewBox="0 0 146 146" style="transform:rotate(-90deg);" aria-label="Monthly mortgage breakdown chart"></svg>' +
+                      '<div class="donut-center">' +
+                        '<div class="donut-total tabular" id="calcMonthlyTotal">$0</div>' +
+                        '<div class="donut-sub">per month</div>' +
+                      "</div>" +
+                    "</div>" +
+                    '<div class="calc-legend">' +
+                      '<div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:2px;" id="calcLoanAmt" class="tabular">Loan: $0</div>' +
+                      '<div class="leg-row"><span class="leg-left"><span class="leg-swatch" style="background:var(--chart-pi);"></span>Principal &amp; Interest</span><strong class="tabular" id="legPiVal">$0</strong></div>' +
+                      '<div class="leg-row"><span class="leg-left"><span class="leg-swatch" style="background:var(--chart-tax);"></span>Property Tax</span><strong class="tabular" id="legTaxVal">$0</strong></div>' +
+                      '<div class="leg-row"><span class="leg-left"><span class="leg-swatch" style="background:var(--chart-ins);"></span>Home Insurance</span><strong class="tabular" id="legInsVal">$0</strong></div>' +
+                      '<div class="leg-row"><span class="leg-left"><span class="leg-swatch" style="background:var(--chart-hoa);"></span>HOA Fee</span><strong class="tabular" id="legHoaVal">$0</strong></div>' +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="calc-control">' +
+                    '<div class="calc-ctrl-head"><label for="sliderDown">Down Payment (0%–90%)</label><span class="tabular" id="calcDownOut">20%</span></div>' +
+                    '<input type="range" id="sliderDown" class="calc-slider" min="0" max="90" step="1" value="' + state.modal.calc.downPct + '" />' +
+                  "</div>" +
+
+                  '<div class="calc-control">' +
+                    '<div class="calc-ctrl-head"><label for="sliderApr">Interest Rate / APR (0%–15%)</label><span class="tabular" id="calcAprOut">6.5%</span></div>' +
+                    '<input type="range" id="sliderApr" class="calc-slider" min="0" max="15" step="0.125" value="' + state.modal.calc.apr + '" />' +
+                  "</div>" +
+
+                  '<div class="calc-control">' +
+                    '<div class="calc-ctrl-head"><span>Loan Term</span></div>' +
+                    '<div class="term-group">' +
+                      [10, 15, 20, 30].map((y) =>
+                        '<button type="button" class="term-btn' + (state.modal.calc.termYears === y ? " active" : "") + '" data-term="' + y + '" aria-pressed="' + (state.modal.calc.termYears === y) + '">' + y + " yrs</button>"
+                      ).join("") +
+                    "</div>" +
+                  "</div>" +
+
+                  '<div class="calc-mini-inputs">' +
+                    '<div class="field" style="margin:0;"><label for="calcTaxInput">Property Tax / yr ($)</label><input type="number" id="calcTaxInput" class="input tabular" min="0" step="100" value="' + state.modal.calc.taxYr + '" /></div>' +
+                    '<div class="field" style="margin:0;"><label for="calcInsInput">Insurance / yr ($)</label><input type="number" id="calcInsInput" class="input tabular" min="0" step="50" value="' + state.modal.calc.insYr + '" /></div>' +
+                  "</div>" +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+
+            '<div class="tour-card">' +
+              '<div class="agent-strip">' +
+                '<div class="agent-avatar">' + esc(l.agent.initials) + "</div>" +
+                "<div>" +
+                  '<div style="font-weight:700; font-size:14px;">' + esc(l.agent.name) + "</div>" +
+                  '<div style="font-size:12px; color:var(--text-secondary);">' + esc(l.agent.brokerage) + " · Listing Agent</div>" +
+                "</div>" +
+              "</div>" +
+
+              (state.modal.tourSubmitted
+                ? '<div class="tour-success">' +
+                    '<strong style="font-size:16px;">Tour request sent!</strong>' +
+                    '<span style="font-size:13px;">Your lead is now live in the Agent CRM workspace and persisted in localStorage.</span>' +
+                    '<button type="button" class="btn btn-primary btn-block" id="jumpToCrmFromModalBtn">View in Agent CRM →</button>' +
+                    '<button type="button" class="btn btn-outline btn-sm" id="bookAnotherBtn">Submit another request</button>' +
+                  "</div>"
+                : '<h3 style="margin:0 0 4px; font-family:var(--font-display); font-size:19px; font-weight:800;">Schedule a Tour</h3>' +
+                  '<p style="margin:0 0 12px; font-size:12.5px; color:var(--text-secondary);">Pick a day and book directly — lead source auto-tagged as <strong>' + esc(LEAD_SOURCE_LABEL[state.modal.openedFrom]) + "</strong>.</p>" +
+                  '<div class="tour-dates-row">' +
+                    dateOpts.map((d) =>
+                      '<button type="button" class="tour-date-pill' + (state.modal.selectedDate === d.iso ? " active" : "") + '" data-tour-date="' + d.iso + '">' +
+                        '<span class="td-day">' + d.day + '</span><span class="td-num tabular">' + d.label + "</span>" +
+                      "</button>"
+                    ).join("") +
+                  "</div>" +
+                  '<form id="tourForm" novalidate>' +
+                    '<div class="field"><label for="tourDateInput">Preferred Date *</label><input type="date" id="tourDateInput" class="input tabular" value="' + esc(state.modal.selectedDate) + '" min="' + isoDatePlus(0) + '" /><div class="field-err" id="errDate"></div></div>' +
+                    '<div class="field"><label for="tourSlotSelect">Time Slot</label><select id="tourSlotSelect" class="input"><option value="MORNING">Morning (9 AM – 12 PM)</option><option value="AFTERNOON" selected>Afternoon (12 PM – 4 PM)</option><option value="EVENING">Evening (4 PM – 7 PM)</option></select></div>' +
+                    '<div class="field"><label for="tourNameInput">Full Name *</label><input type="text" id="tourNameInput" class="input" placeholder="Claire Bennett" /><div class="field-err" id="errName"></div></div>' +
+                    '<div class="field"><label for="tourEmailInput">Email *</label><input type="email" id="tourEmailInput" class="input" placeholder="claire.bennett@example.com" /><div class="field-err" id="errEmail"></div></div>' +
+                    '<div class="field"><label for="tourPhoneInput">Phone (optional)</label><input type="tel" id="tourPhoneInput" class="input" placeholder="(512) 555-0199" /></div>' +
+                    '<div class="field"><label for="tourMsgInput">Message (optional)</label><textarea id="tourMsgInput" class="input" placeholder="Interested in seeing the kitchen and backyard light..."></textarea></div>' +
+                    '<button type="submit" class="btn btn-accent btn-block" id="tourSubmitBtn">Request a Tour</button>' +
+                  "</form>"
+              ) +
+            "</div>" +
+          "</div>";
+
+        wireImgFallback(slot);
+        renderMortgageUI(l);
+
+        // Gallery bindings
+        const updateSlide = (nextIdx) => {
+          const len = l.gallery.length;
+          state.modal.photoIndex = (nextIdx + len) % len;
+          const ph = l.gallery[state.modal.photoIndex];
+          const mainImg = document.getElementById("modalMainImg");
+          mainImg.closest(".img-wrap").classList.remove("img-error");
+          mainImg.src = ph.src;
+          mainImg.alt = l.title + " — " + ph.caption;
+          document.getElementById("galCaption").textContent = ph.caption;
+          document.getElementById("galCounter").textContent = (state.modal.photoIndex + 1) + " / " + len;
+          slot.querySelectorAll("[data-gal-idx]").forEach((t) => {
+            t.classList.toggle("active", Number(t.getAttribute("data-gal-idx")) === state.modal.photoIndex);
+          });
+        };
+        document.getElementById("galPrevBtn").addEventListener("click", () => updateSlide(state.modal.photoIndex - 1));
+        document.getElementById("galNextBtn").addEventListener("click", () => updateSlide(state.modal.photoIndex + 1));
+        slot.querySelectorAll("[data-gal-idx]").forEach((t) => {
+          t.addEventListener("click", () => updateSlide(Number(t.getAttribute("data-gal-idx"))));
+        });
+
+        // Calculator bindings
+        document.getElementById("sliderDown").addEventListener("input", (e) => {
+          state.modal.calc.downPct = Number(e.target.value);
+          renderMortgageUI(l);
+        });
+        document.getElementById("sliderApr").addEventListener("input", (e) => {
+          state.modal.calc.apr = Number(e.target.value);
+          renderMortgageUI(l);
+        });
+        slot.querySelectorAll("[data-term]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.modal.calc.termYears = Number(btn.getAttribute("data-term"));
+            slot.querySelectorAll("[data-term]").forEach((b) => {
+              const act = b === btn;
+              b.classList.toggle("active", act);
+              b.setAttribute("aria-pressed", String(act));
+            });
+            renderMortgageUI(l);
+          });
+        });
+        document.getElementById("calcTaxInput").addEventListener("input", (e) => {
+          state.modal.calc.taxYr = Math.max(0, Number(e.target.value) || 0);
+          renderMortgageUI(l);
+        });
+        document.getElementById("calcInsInput").addEventListener("input", (e) => {
+          state.modal.calc.insYr = Math.max(0, Number(e.target.value) || 0);
+          renderMortgageUI(l);
+        });
+
+        // Tour date pills & form
+        if (state.modal.tourSubmitted) {
+          document.getElementById("jumpToCrmFromModalBtn").addEventListener("click", () => {
+            closeDetailModal();
+            switchView("crm");
+          });
+          document.getElementById("bookAnotherBtn").addEventListener("click", () => {
+            state.modal.tourSubmitted = false;
+            renderDetailModal();
+          });
+        } else {
+          const dateInput = document.getElementById("tourDateInput");
+          slot.querySelectorAll("[data-tour-date]").forEach((pill) => {
+            pill.addEventListener("click", () => {
+              const iso = pill.getAttribute("data-tour-date");
+              state.modal.selectedDate = iso;
+              dateInput.value = iso;
+              slot.querySelectorAll("[data-tour-date]").forEach((p) => p.classList.toggle("active", p === pill));
+            });
+          });
+          dateInput.addEventListener("change", () => {
+            state.modal.selectedDate = dateInput.value;
+            slot.querySelectorAll("[data-tour-date]").forEach((p) => p.classList.toggle("active", p.getAttribute("data-tour-date") === dateInput.value));
+          });
+
+          document.getElementById("tourForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (state.modal.submitting) return;
+            const nameEl = document.getElementById("tourNameInput");
+            const emailEl = document.getElementById("tourEmailInput");
+            const phoneEl = document.getElementById("tourPhoneInput");
+            const msgEl = document.getElementById("tourMsgInput");
+            const slotEl = document.getElementById("tourSlotSelect");
+
+            const name = nameEl.value.trim();
+            const email = emailEl.value.trim();
+            const date = dateInput.value;
+            const today = isoDatePlus(0);
+
+            let valid = true;
+            const setErr = (el, id, text) => {
+              document.getElementById(id).textContent = text;
+              el.classList.toggle("invalid", Boolean(text));
+              if (text) valid = false;
+            };
+            setErr(nameEl, "errName", name.length < 2 ? "Please enter your full name." : "");
+            setErr(emailEl, "errEmail", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Please enter a valid email address." : "");
+            setErr(dateInput, "errDate", !date || date < today ? "Choose today or a future date." : "");
+
+            if (!valid) return;
+
+            state.modal.submitting = true;
+            const submitBtn = document.getElementById("tourSubmitBtn");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting…";
+
+            const newLead = {
+              id: "lead-" + Date.now(),
+              listingId: l.id,
+              listingTitle: l.title,
+              buyerName: name,
+              buyerEmail: email,
+              buyerPhone: phoneEl.value.trim() || null,
+              preferredDate: date,
+              preferredTimeSlot: slotEl.value,
+              message: msgEl.value.trim() || null,
+              status: "NEW",
+              source: state.modal.openedFrom,
+              aiQueryUsed: state.aiQuery || null,
+              createdAt: new Date().toISOString()
+            };
+            state.leads.unshift(newLead);
+            safeWrite(STORAGE_KEYS.leads, state.leads);
+            updateHeaderBadges();
+            state.modal.submitting = false;
+            state.modal.tourSubmitted = true;
+            renderDetailModal();
+            showToast("Tour requested for " + name + "!", "View in Agent CRM →", () => {
+              closeDetailModal();
+              switchView("crm");
+            });
+          });
+        }
+      }
+
+      /* ------------------------------------------------------------------
+         9. AGENT CRM VIEW
+         ------------------------------------------------------------------ */
+      function renderCrmView() {
+        const all = state.leads;
+        const total = all.length;
+        const counts = { NEW: 0, CONTACTED: 0, SCHEDULED: 0, CLOSED: 0 };
+        const srcCounts = { AI_SEARCH: 0, ORGANIC_SEARCH: 0, MAP_PIN: 0, REFERRAL: 0 };
+        all.forEach((l) => {
+          if (counts[l.status] != null) counts[l.status]++;
+          if (srcCounts[l.source] != null) srcCounts[l.source]++;
+        });
+        const convRate = total > 0 ? (((counts.SCHEDULED + counts.CLOSED) / total) * 100).toFixed(1) : "0.0";
+
+        document.getElementById("crmKpiGrid").innerHTML =
+          '<div class="kpi-card"><div class="kpi-label">Total Leads</div><div class="kpi-value tabular">' + total + '</div><div class="kpi-hint">Active buyer inquiries</div></div>' +
+          '<div class="kpi-card kpi-card--accent"><div class="kpi-label">New Leads</div><div class="kpi-value tabular">' + counts.NEW + '</div><div class="kpi-hint">Awaiting first follow-up</div></div>' +
+          '<div class="kpi-card kpi-card--warn"><div class="kpi-label">Scheduled Tours</div><div class="kpi-value tabular">' + counts.SCHEDULED + '</div><div class="kpi-hint">Confirmed property visits</div></div>' +
+          '<div class="kpi-card kpi-card--pos"><div class="kpi-label">Conversion Rate</div><div class="kpi-value tabular">' + convRate + '%</div><div class="kpi-hint">Scheduled + Closed ÷ Total</div></div>';
+
+        const stages = ["NEW", "CONTACTED", "SCHEDULED", "CLOSED"];
+        document.getElementById("pipelineBar").innerHTML = stages.map((st) => {
+          const pct = total > 0 ? (counts[st] / total) * 100 : 0;
+          return '<div class="pipeline-seg" style="width:' + pct.toFixed(1) + '%; background:var(--status-' + st.toLowerCase() + '-bar);" title="' + LEAD_STATUS_LABEL[st] + ": " + counts[st] + '"></div>';
+        }).join("");
+
+        document.getElementById("pipelineChips").innerHTML = stages.map((st) =>
+          '<button type="button" class="stage-btn' + (state.crm.status === st ? " active" : "") + '" data-stage-btn="' + st + '">' +
+            '<div class="stage-btn-top"><span>' + LEAD_STATUS_LABEL[st] + '</span><span style="width:8px;height:8px;border-radius:50%;background:var(--status-' + st.toLowerCase() + '-bar);"></span></div>' +
+            '<div class="stage-btn-count tabular">' + counts[st] + "</div>" +
+          "</button>"
+        ).join("");
+        document.querySelectorAll("[data-stage-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const st = btn.getAttribute("data-stage-btn");
+            state.crm.status = state.crm.status === st ? "" : st;
+            document.getElementById("crmStatusFilter").value = state.crm.status;
+            renderCrmView();
+          });
+        });
+
+        const srcMeta = [
+          { k: "AI_SEARCH", color: "var(--src-ai)" },
+          { k: "ORGANIC_SEARCH", color: "var(--src-organic)" },
+          { k: "MAP_PIN", color: "var(--src-map)" },
+          { k: "REFERRAL", color: "var(--src-referral)" }
+        ];
+        document.getElementById("sourceChart").innerHTML = srcMeta.map((s) => {
+          const c = srcCounts[s.k];
+          const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+          return (
+            "<div>" +
+              '<div class="source-row-top"><span>' + LEAD_SOURCE_LABEL[s.k] + '</span><span class="tabular" style="color:var(--text-secondary);">' + c + " (" + pct + "%)</span></div>" +
+              '<div class="source-track"><div class="source-fill" style="width:' + pct + "%; background:" + s.color + ';"></div></div>' +
+            "</div>"
+          );
+        }).join("");
+
+        // Filtered lead rows
+        const q = state.crm.search.trim().toLowerCase();
+        const filtered = all.filter((l) => {
+          if (state.crm.status && l.status !== state.crm.status) return false;
+          if (state.crm.source && l.source !== state.crm.source) return false;
+          if (q) {
+            const hay = (l.buyerName + " " + l.buyerEmail + " " + l.listingTitle).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const tbody = document.getElementById("crmTableBody");
+        const mcards = document.getElementById("crmMobileCards");
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:32px; color:var(--text-muted);">No leads match this filter.</td></tr>';
+          mcards.innerHTML = '<div style="text-align:center; padding:24px; color:var(--text-muted);">No leads match this filter.</div>';
+          return;
+        }
+
+        const statusSelectHTML = (l) =>
+          '<select class="status-select st-' + l.status + '" data-lead-id="' + esc(l.id) + '" aria-label="Status for ' + esc(l.buyerName) + '">' +
+            stages.map((st) => '<option value="' + st + '"' + (l.status === st ? " selected" : "") + ">" + LEAD_STATUS_LABEL[st] + "</option>").join("") +
+          "</select>";
+
+        tbody.innerHTML = filtered.map((l) =>
+          "<tr>" +
+            '<td><div class="lead-name">' + (l.status === "NEW" ? '<span class="new-dot"></span>' : "") + esc(l.buyerName) + '</div><div class="lead-sub">' + esc(l.buyerEmail) + (l.buyerPhone ? " · " + esc(l.buyerPhone) : "") + "</div></td>" +
+            '<td><div style="font-weight:600;">' + esc(l.listingTitle) + '</div><span class="source-tag">' + esc(LEAD_SOURCE_LABEL[l.source] || l.source) + "</span>" + (l.aiQueryUsed ? '<div class="lead-sub" style="margin-top:2px; font-style:italic;">"' + esc(l.aiQueryUsed) + '"</div>' : "") + "</td>" +
+            '<td class="tabular"><div style="font-weight:600;">' + esc(l.preferredDate) + '</div><div class="lead-sub">' + esc(TIME_SLOT_LABEL[l.preferredTimeSlot] || l.preferredTimeSlot) + "</div></td>" +
+            "<td>" + statusSelectHTML(l) + "</td>" +
+          "</tr>"
+        ).join("");
+
+        mcards.innerHTML = filtered.map((l) =>
+          '<div class="lead-m-card">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
+              '<div><div class="lead-name">' + (l.status === "NEW" ? '<span class="new-dot"></span>' : "") + esc(l.buyerName) + '</div><div class="lead-sub">' + esc(l.buyerEmail) + "</div></div>" +
+              '<span class="source-tag" style="margin:0;">' + esc(LEAD_SOURCE_LABEL[l.source] || l.source) + "</span>" +
+            "</div>" +
+            '<div style="font-size:13px; font-weight:600;">' + esc(l.listingTitle) + "</div>" +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+              '<span class="lead-sub tabular">' + esc(l.preferredDate) + " · " + esc(TIME_SLOT_LABEL[l.preferredTimeSlot] || "") + "</span>" +
+              statusSelectHTML(l) +
+            "</div>" +
+          "</div>"
+        ).join("");
+
+        document.querySelectorAll("[data-lead-id]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const id = sel.getAttribute("data-lead-id");
+            const target = state.leads.find((x) => x.id === id);
+            if (!target) return;
+            target.status = sel.value;
+            safeWrite(STORAGE_KEYS.leads, state.leads);
+            updateHeaderBadges();
+            renderCrmView();
+            showToast("Status updated to " + LEAD_STATUS_LABEL[target.status] + " for " + target.buyerName + ".");
+          });
+        });
+      }
+
+      /* ------------------------------------------------------------------
+         10. EVENT BINDINGS
+         ------------------------------------------------------------------ */
+      document.getElementById("brandHomeBtn").addEventListener("click", () => switchView("home"));
+      document.querySelectorAll("[data-view-btn]").forEach((b) => {
+        b.addEventListener("click", () => switchView(b.getAttribute("data-view-btn")));
+      });
+      document.querySelectorAll("[data-footer-view]").forEach((b) => {
+        b.addEventListener("click", () => switchView(b.getAttribute("data-footer-view")));
+      });
+      document.getElementById("headerSavedBtn").addEventListener("click", () => {
+        resetFilters(true);
+        state.filters.savedOnly = true;
+        switchView("buy");
+      });
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        setTheme(state.theme === "light" ? "dark" : "light");
+      });
+      document.getElementById("skeletonDemoBtn").addEventListener("click", () => {
+        if (state.view !== "buy") switchView("buy");
+        state.loadingSkeleton = true;
+        renderBuyView();
+        setTimeout(() => { state.loadingSkeleton = false; renderBuyView(); }, 1100);
+      });
+
+      // Home
+      document.querySelectorAll("[data-hero-tab]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const t = tab.getAttribute("data-hero-tab");
+          if (t === "crm") { switchView("crm"); return; }
+          document.querySelectorAll("[data-hero-tab]").forEach((x) => x.classList.toggle("active", x === tab));
+          const inp = document.getElementById("homeSearchInput");
+          inp.placeholder = t === "ai"
+            ? 'Describe naturally: "modern condo under 500k"'
+            : 'Try "2-bedroom home under $650k with backyard"';
+          inp.focus();
+        });
+      });
+      document.getElementById("homeSearchForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = document.getElementById("homeSearchInput").value.trim();
+        if (!q) { switchView("buy"); return; }
+        applyAiSearch(q, { switchToBuy: true });
+      });
+      document.querySelectorAll("[data-quick-query]").forEach((chip) => {
+        chip.addEventListener("click", () => applyAiSearch(chip.getAttribute("data-quick-query"), { switchToBuy: true }));
+      });
+      document.getElementById("homeViewAllBtn").addEventListener("click", () => {
+        resetFilters(true);
+        switchView("buy");
+      });
+      document.getElementById("openCalcDemoBtn").addEventListener("click", () => {
+        openDetailModal("lst-aus-001", "ORGANIC_SEARCH");
+        setTimeout(() => {
+          const sec = document.getElementById("modalCalculatorSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      });
+      document.getElementById("openCrmPromoBtn").addEventListener("click", () => switchView("crm"));
+
+      // Buy controls
+      document.getElementById("buySearchForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        applyAiSearch(document.getElementById("buySearchInput").value);
+      });
+      document.getElementById("clearAllBtn").addEventListener("click", () => {
+        resetFilters(false);
+        renderBuyView();
+      });
+      document.getElementById("filterCity").addEventListener("change", (e) => { state.filters.city = e.target.value; renderBuyView(); });
+      document.getElementById("filterMaxPrice").addEventListener("change", (e) => { state.filters.maxPrice = e.target.value ? Number(e.target.value) : null; renderBuyView(); });
+      document.getElementById("filterBeds").addEventListener("change", (e) => { state.filters.minBeds = e.target.value ? Number(e.target.value) : null; renderBuyView(); });
+      document.getElementById("filterBaths").addEventListener("change", (e) => { state.filters.minBaths = e.target.value ? Number(e.target.value) : null; renderBuyView(); });
+      document.getElementById("filterType").addEventListener("change", (e) => { state.filters.propertyType = e.target.value; renderBuyView(); });
+      document.getElementById("filterSort").addEventListener("change", (e) => { state.filters.sortBy = e.target.value; renderBuyView(); });
+      document.getElementById("filterSavedBtn").addEventListener("click", () => {
+        state.filters.savedOnly = !state.filters.savedOnly;
+        renderBuyView();
+      });
+
+      // Mobile list/map toggle
+      const splitWs = document.getElementById("splitWorkspace");
+      document.getElementById("mobListBtn").addEventListener("click", () => {
+        splitWs.classList.remove("mobile-map-mode");
+        document.getElementById("mobListBtn").setAttribute("aria-pressed", "true");
+        document.getElementById("mobMapBtn").setAttribute("aria-pressed", "false");
+      });
+      document.getElementById("mobMapBtn").addEventListener("click", () => {
+        splitWs.classList.add("mobile-map-mode");
+        document.getElementById("mobListBtn").setAttribute("aria-pressed", "false");
+        document.getElementById("mobMapBtn").setAttribute("aria-pressed", "true");
+      });
+
+      // Map zoom
+      const mapVp = document.getElementById("mapViewport");
+      const applyZoom = () => { mapVp.style.transform = "scale(" + state.mapZoom.toFixed(2) + ")"; };
+      document.getElementById("zoomInBtn").addEventListener("click", () => { state.mapZoom = Math.min(1.6, state.mapZoom + 0.2); applyZoom(); });
+      document.getElementById("zoomOutBtn").addEventListener("click", () => { state.mapZoom = Math.max(0.85, state.mapZoom - 0.2); applyZoom(); });
+      document.getElementById("zoomResetBtn").addEventListener("click", () => { state.mapZoom = 1; applyZoom(); });
+
+      // CRM controls
+      document.getElementById("crmBackToBuyBtn").addEventListener("click", () => switchView("buy"));
+      document.getElementById("crmSearchInput").addEventListener("input", (e) => { state.crm.search = e.target.value; renderCrmView(); });
+      document.getElementById("crmStatusFilter").addEventListener("change", (e) => { state.crm.status = e.target.value; renderCrmView(); });
+      document.getElementById("crmSourceFilter").addEventListener("change", (e) => { state.crm.source = e.target.value; renderCrmView(); });
+      document.getElementById("crmClearFiltersBtn").addEventListener("click", () => {
+        state.crm = { search: "", status: "", source: "" };
+        document.getElementById("crmSearchInput").value = "";
+        document.getElementById("crmStatusFilter").value = "";
+        document.getElementById("crmSourceFilter").value = "";
+        renderCrmView();
+      });
+
+      // Reset confirm modal
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        document.getElementById("confirmResetBackdrop").classList.add("open");
+      });
+      document.getElementById("cancelResetBtn").addEventListener("click", () => {
+        document.getElementById("confirmResetBackdrop").classList.remove("open");
+      });
+      document.getElementById("confirmResetBackdrop").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+      });
+      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+        state.leads = buildSeedLeads();
+        safeWrite(STORAGE_KEYS.leads, state.leads);
+        document.getElementById("confirmResetBackdrop").classList.remove("open");
+        updateHeaderBadges();
+        renderCrmView();
+        showToast("Demo CRM leads reset to default (5 sample leads).");
+      });
+
+      // Detail modal close & keyboard
+      document.getElementById("modalCloseBtn").addEventListener("click", closeDetailModal);
+      document.getElementById("modalSaveBtn").addEventListener("click", (e) => {
+        if (state.modal.listingId) toggleSave(state.modal.listingId, null);
+      });
+      document.getElementById("detailModalBackdrop").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeDetailModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (state.modal.open) closeDetailModal();
+          document.getElementById("confirmResetBackdrop").classList.remove("open");
+          document.getElementById("assistDrawer").classList.remove("open");
+        } else if (state.modal.open && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+          if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+          const l = SEED_LISTINGS.find((x) => x.id === state.modal.listingId);
+          if (!l) return;
+          const dir = e.key === "ArrowRight" ? 1 : -1;
+          state.modal.photoIndex = (state.modal.photoIndex + dir + l.gallery.length) % l.gallery.length;
+          const ph = l.gallery[state.modal.photoIndex];
+          document.getElementById("modalMainImg").src = ph.src;
+          document.getElementById("galCaption").textContent = ph.caption;
+          document.getElementById("galCounter").textContent = (state.modal.photoIndex + 1) + " / " + l.gallery.length;
+          document.querySelectorAll("[data-gal-idx]").forEach((t) => {
+            t.classList.toggle("active", Number(t.getAttribute("data-gal-idx")) === state.modal.photoIndex);
+          });
+        }
+      });
+
+      // PropFlow Assist drawer (RealAssist DNA)
+      const assistDrawer = document.getElementById("assistDrawer");
+      const assistBody = document.getElementById("assistBody");
+      const assistInput = document.getElementById("assistInput");
+      document.getElementById("assistFab").addEventListener("click", () => {
+        assistDrawer.classList.toggle("open");
+        if (assistDrawer.classList.contains("open")) setTimeout(() => assistInput.focus(), 60);
+      });
+      document.getElementById("assistCloseBtn").addEventListener("click", () => assistDrawer.classList.remove("open"));
+      document.querySelectorAll("[data-assist-seed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          assistInput.value = btn.getAttribute("data-assist-seed");
+          assistInput.focus();
+        });
+      });
+      document.getElementById("assistForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = assistInput.value.trim();
+        if (!text) return;
+        const uMsg = document.createElement("div");
+        uMsg.className = "assist-msg assist-msg--user";
+        uMsg.textContent = text;
+        assistBody.appendChild(uMsg);
+
+        const res = parseAiQuery(text);
+        const bMsg = document.createElement("div");
+        bMsg.className = "assist-msg assist-msg--bot";
+        if (res.error) {
+          bMsg.textContent = res.error;
+        } else if (res.fallbackUsed) {
+          bMsg.textContent = res.warnings[0];
+        } else {
+          const summary = document.createElement("div");
+          summary.textContent = res.summary + " (" + res.chips.map((c) => c.label).join(" · ") + ")";
+          bMsg.appendChild(summary);
+          const applyBtn = document.createElement("button");
+          applyBtn.type = "button";
+          applyBtn.className = "btn btn-accent btn-sm";
+          applyBtn.style.marginTop = "8px";
+          applyBtn.textContent = "Apply Filters in Buy →";
+          applyBtn.addEventListener("click", () => {
+            assistDrawer.classList.remove("open");
+            applyAiSearch(text, { switchToBuy: true });
+          });
+          bMsg.appendChild(applyBtn);
+        }
+        assistBody.appendChild(bMsg);
+        assistBody.scrollTop = assistBody.scrollHeight;
+        assistInput.value = "";
+      });
+
+      /* ------------------------------------------------------------------
+         11. BOOT
+         ------------------------------------------------------------------ */
+      setTheme(state.theme);
+      updateHeaderBadges();
+      renderHomeView();
+    })();
+  </script>
+</body>
+</html>
