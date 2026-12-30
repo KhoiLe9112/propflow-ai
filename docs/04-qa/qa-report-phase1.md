@@ -315,3 +315,36 @@
 - **`BUG-12` [P1] (`LeafletMap` stacking context `isolate z-0` cô lập `z-[400]`/`z-[405]`/`z-[420]`):** **`FIXED`** (xác nhận không còn rò rỉ overlay Leaflet trên mobile `390×844`, tablet `768×1024` và desktop `1280×800`).
 - **Ảnh chụp bằng chứng (workspace QA):** `bug12-mobile-modal-390.png`, `bug12-mobile-drawer-390.png`, `bug12-mobile-toast-390.png`, `bug12-mobile-offline-map-390.png`, `bug12-mobile-offline-drawer-390.png`, `bug12-tablet-modal-768.png`, `bug12-tablet-drawer-768.png`, `bug12-desktop-1280.png`, `bug12-desktop-sticky-1280.png`.
 - **Chưa kiểm chứng trong lượt này:** Cổng `127.0.0.1:4173` của Garu (không đụng tab người dùng; kiểm độc lập trực tiếp trên bản build `out/` mới qua cổng tạm `4196`).
+
+---
+
+## 9. Hover Card Pan Map Re-verify (2026-12-30)
+
+> **Kết luận Hover Card Pan Map (`3bb2d2a`):** **`GO`**  
+> **Đối tượng kiểm thử:** `D:/AntigravityTools/propflow-ai/out/` (nhánh `feat/phase1-mvp`, commit **`3bb2d2a`**)  
+> **Môi trường kiểm thử:** Chrome DevTools thực tế (isolated context `qa-hover-pan`, desktop `1280×800`, mobile `390×844` touch DPR 2) trên static HTTP server tạm `http://127.0.0.1:4194/` (đã đóng tab test và tắt server sau khi xong).  
+> **Ràng buộc:** READ-ONLY với `src/`, `public/`, `package.json`, `D:/AntigravityTools/realtor-clone-next/` (`git diff --stat` trống). Chưa commit git.
+
+### 9.1 Kết quả kiểm chứng trực tiếp
+
+| Hạng mục | Kết quả | Số liệu / Bằng chứng kiểm chứng |
+|---|---|---|
+| **Desktop `1280×800` — Hover Buy card ở zoom mặc định (`z=4`)** | **PASS** | Hover `Ballard Cedar Craftsman with Garden` (`card-lst-sea-001`, `$815K 3 bed Seattle`): `center` `(38.9936, -100.5469)` → **`(47.6654, -122.3438)`**, **`zoom` giữ nguyên `4`**. Marker `(47.6687, -122.3847)` lệch tâm **`(dx: 0, dy: -1)` px** (`pinRect` lệch `(-30, -44)` px do collision offset ở zoom thấp). Pin `.is-active` & card `ring-2` cùng sáng. Ảnh: `hoverpan-desktop-z4-seattle.png`. |
+| **Desktop `1280×800` — Hover Buy card ở zoom cao (`z=10`)** | **PASS** | Từ Denver `(39.7400, -104.9600)` `z=10`, hover `Five Points Porch Home with Yard` (`card-lst-ral-001`, `$540K 3 bed Raleigh`): `center` → **`(35.8039, -78.6443)`**, **`zoom` giữ nguyên `10`**, marker `(35.8032, -78.6442)` lệch tâm **`(dx: 0, dy: 0)` px**, `9` tiles loaded. Pin & card cùng sáng. Ảnh: `hoverpan-desktop-z10-raleigh.png`. |
+| **Desktop `1280×800` — Hover Buy card ở zoom rất cao (`z=12`)** | **PASS** | Từ Raleigh `(35.8039, -78.6443)` `z=12`, hover `Skyline Condo with Rooftop Pool` (`card-lst-aus-002`, `$485K 2 bed Austin`): `center` → **`(30.2613, -97.7395)`**, **`zoom` giữ nguyên `12`**, marker `(30.2612, -97.7395)` lệch tâm **`(dx: 0, dy: 0)` px**, `12` tiles loaded. Pin & card cùng sáng. Ảnh: `hoverpan-desktop-z12-austin.png`. |
+| **Hover trực tiếp map pin lệch tâm** | **PASS** | Sau `Fit bounds` (`center: (38.4060, -100.5079)`, `z=3`), hover pin `$540K 3 bed Raleigh` (lệch tâm **`dx: +125, dy: +19` px**): `pinActive: true`, `cardHighlighted: true`, **`center` giữ nguyên `(38.4060, -100.5079)`**, **`zoom` giữ nguyên `3`** (`centerMoved: false`). `mouseout` clear sạch (`activePins: 0, highlightedCards: 0`). |
+| **Rê nhanh 4 card (`35ms`/card) ở `z=10` + rời chuột** | **PASS** | Rê `Raleigh → Austin → Denver → Seattle` (cách `35ms`): debounce `110ms` gộp chỉ còn **`1` sự kiện `moveend`** (`dt: 618ms`), dừng đúng ở **`Seattle (47.6686, -122.3849)`**, **`zoom: 10`**, lệch tâm **`(dx: 0, dy: -1)` px**. Rời chuột clear sạch (`activePins: 0, highlightedCards: 0`). |
+| **`prefers-reduced-motion: reduce`** | **PASS** | Emulate `reduce` (`matchMedia.matches === true`), từ Seattle `(47.6686, -122.3849)` `z=10` hover Raleigh: `firstMoveDt: 126ms`, `endDt: 127ms` (**`tweenDurationMs: 1ms`**, xác nhận `animate: false`), `center` → **`(35.8032, -78.6442)`**, **`zoom: 10`**, lệch tâm **`(dx: 0, dy: 0)` px**. |
+| **Filter hủy pending pan (`fitListingsBounds`)** | **PASS** | **Khác thành phố:** hover Raleigh (`110ms` pending), sau `40ms` lọc City = `Austin` → map fit đúng **4 căn Austin** `(30.2684, -97.7436)` `z=12` (`nearAustin: true, nearRaleigh: false`). **Cùng thành phố:** hover Raleigh, sau `40ms` lọc City = `Raleigh` → map fit cả **3 căn Raleigh** `(35.8097, -78.6377)` `z=13` (không bị pan về 1 căn ghi đè). Reset `All Cities` → `14` pin, hover lại Raleigh ở `z=10` vẫn pan bình thường (`pannedToRaleigh: true`). |
+| **Mobile `390×844` (touch) — List → Map switch** | **PASS** | Ở List view (`map 0×0`), hover/focus các card không lỗi JS. Chuyển sang `Map view`: render đầy đủ `356×602`, `14` pins, `6` tiles, `isolation: "isolate"`, `zIndex: "0"`. Ảnh: `hoverpan-mobile-map-390.png`. |
+| **Keyboard focus & đóng modal bằng `Escape`** | **PASS** | Focus nút card Seattle `card-lst-sea-001` (từ Denver `z=10`) pan mượt sang Seattle `(47.6686, -122.3849)` `z=10` (do `onFocus` dùng chung `onMouseEnter`). `Escape` lần 1 chỉ đóng drawer (`modalOpen: true, drawerOpen: false`); `Escape` lần 2 đóng modal, focus trả về đúng button trong `card-lst-sea-001`, map giữ nguyên `(47.6686, -122.3849)` `z=10` không giật. |
+| **Regression `BUG-11` / `BUG-12` & `lg:sticky`** | **PASS** | Desktop: `wrapper: sticky`, `LeafletMap: isolate; z-index: 0`, cuộn `scrollY: 751` giữ `mapTop: 202 → 202` (`stickyOk: true`). Layers: `Modal (70) < Drawer (80) < Toast (85)`; `elementFromPoint` tâm drawer trúng drawer (`hitInsideMap: false`). Mobile `390×844`: `atPill` & `atPreview` đều `insideModal: true, insideMap: false`. |
+| **Console runtime & DevTools `[issue]`** | **PASS** | **`0` console message / error / warning / DevTools `[issue]`** (gồm cả `includePreservedMessages: true`). |
+
+### 9.2 Ghi chú nhỏ (non-blocking) & phần chưa kiểm chứng
+- **Ghi chú nhỏ (không chặn `GO`):**
+  - `ListingCard` dùng chung `onMouseEnter`/`onMouseLeave` cho `onFocus`/`onBlur`, nên nếu người dùng mở modal, kéo map sang nơi khác rồi đóng bằng `Escape`, focus quay lại card có thể pan về căn đó (hợp lý cho keyboard navigation, chưa gây lỗi/giật).
+  - Trên mobile `390×844`, ở zoom toàn quốc (`z=2`) 14 pin gom sát nhau (đã ghi ở mục `6.4` cho clustering Phase 2).
+  - Bấm `Fit bounds` trên desktop `1280×800` đưa zoom từ `4` về `3` (hành vi padding có sẵn trước `3bb2d2a`).
+- **Ảnh chụp bằng chứng (workspace QA):** `hoverpan-desktop-z4-seattle.png`, `hoverpan-desktop-z10-raleigh.png`, `hoverpan-desktop-z12-austin.png`, `hoverpan-mobile-map-390.png`.
+- **Chưa kiểm chứng trong lượt này:** Cổng `127.0.0.1:4173` của Garu (không đang lắng nghe lúc kiểm tra; đã test độc lập trên bản build `out/` mới qua cổng tạm `4194` và tắt sau khi xong).
