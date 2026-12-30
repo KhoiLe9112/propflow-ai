@@ -63,6 +63,17 @@ export function PropFlowAssist() {
   }, [messages, assistOpen]);
 
   useEffect(() => {
+    if (!assistOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAssistOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [assistOpen, setAssistOpen]);
+
+  useEffect(() => {
     if (activeListing?.id) {
       setTourListingId(activeListing.id);
     } else if (!tourListingId && allListings[0]?.id) {
@@ -196,7 +207,7 @@ export function PropFlowAssist() {
         <div
           role="dialog"
           aria-label="PropFlow Assist Chatbot"
-          className="pf-panel-in fixed bottom-3 right-3 z-[65] flex h-[min(580px,calc(100vh-88px))] w-[calc(100vw-24px)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-elevated shadow-modal sm:bottom-5 sm:right-5"
+          className="pf-panel-in fixed bottom-3 right-3 z-[80] flex h-[min(580px,calc(100vh-88px))] w-[calc(100vw-24px)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-elevated shadow-modal sm:bottom-5 sm:right-5"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-line-subtle bg-gradient-to-r from-[var(--ai-grad-from)] to-[var(--ai-grad-to)] px-4 py-3 text-white">

@@ -49,6 +49,7 @@ export function PropertyDetailModal() {
     toggleSaved,
     createLead,
     closeListing,
+    assistOpen,
     setAssistOpen,
   } = useApp();
 
@@ -107,6 +108,7 @@ export function PropertyDetailModal() {
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (assistOpen) return;
       if (e.key === "Escape") {
         closeListing();
       } else if (e.key === "ArrowRight") {
@@ -120,7 +122,7 @@ export function PropertyDetailModal() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [activeListing, closeListing]);
+  }, [activeListing, assistOpen, closeListing]);
 
   if (!activeListing) return null;
 
@@ -220,10 +222,11 @@ export function PropertyDetailModal() {
             <button
               type="button"
               onClick={() => setAssistOpen(true)}
-              className="hidden h-9 items-center gap-1.5 rounded-full border border-line-strong bg-card px-3 text-xs font-semibold text-ink-primary transition hover:bg-sunken sm:inline-flex"
+              aria-label="Ask PropFlow Assist about this home"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-card text-xs font-semibold text-ink-primary transition hover:bg-sunken sm:w-auto sm:px-3"
             >
               <Sparkles className="h-3.5 w-3.5 text-accent" />
-              Ask Assist
+              <span className="hidden sm:inline">Ask Assist</span>
             </button>
             <button
               type="button"
