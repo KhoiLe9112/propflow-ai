@@ -10,24 +10,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "var(--bg-canvas)",
-        page: "var(--bg-page)",
-        card: "var(--bg-card)",
-        elevated: "var(--bg-elevated)",
-        sunken: "var(--bg-sunken)",
+        canvas: "rgb(var(--bg-canvas-rgb) / <alpha-value>)",
+        page: "rgb(var(--bg-page-rgb) / <alpha-value>)",
+        card: "rgb(var(--bg-card-rgb) / <alpha-value>)",
+        elevated: "rgb(var(--bg-elevated-rgb) / <alpha-value>)",
+        sunken: "rgb(var(--bg-sunken-rgb) / <alpha-value>)",
         primary: {
-          DEFAULT: "var(--brand-primary)",
+          DEFAULT: "rgb(var(--brand-primary-rgb) / <alpha-value>)",
           hover: "var(--brand-primary-hover)",
           soft: "var(--brand-primary-soft)",
         },
         accent: {
-          DEFAULT: "var(--brand-accent)",
+          DEFAULT: "rgb(var(--brand-accent-rgb) / <alpha-value>)",
           hover: "var(--brand-accent-hover)",
           soft: "var(--brand-accent-soft)",
           text: "var(--brand-accent-text)",
         },
         ink: {
-          primary: "var(--text-primary)",
+          primary: "rgb(var(--text-primary-rgb) / <alpha-value>)",
           secondary: "var(--text-secondary)",
           muted: "var(--text-muted)",
           inverse: "var(--text-inverse)",

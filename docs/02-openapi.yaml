@@ -1,0 +1,1154 @@
+openapi: 3.1.0
+info:
+  title: PropFlow AI REST API
+  version: 1.1.0
+  summary: Contract-first API specification for PropFlow AI (Real Estate Search, AI Parser & Agent CRM).
+  description: |
+    Unified REST contract (Gate 1 APPROVED 2026-12-30) shared between the Phase 1
+    Mock/localStorage adapter (Demo Mode + rule-based PropFlow Assist) and the
+    Phase 2 Backend (Spring Boot 3 + PostgreSQL + Docker Compose + JWT + LLM Function Calling).
+    All sample addresses, listings, and agent profiles are 100% original and fictional.
+  contact:
+    name: PropFlow AI Portfolio Team
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local Next.js / mock API server
+  - url: https://api.propflow-ai.example/api/v1
+    description: Future Phase 2 Backend API (TBD)
+
+tags:
+  - name: System
+    description: Service health and runtime mode checks
+  - name: Listings
+    description: Property search, filtering, sorting, pagination, and detail retrieval
+  - name: AI Search
+    description: Natural-language query parsing into structured search filters
+  - name: Leads
+    description: Buyer tour requests and Agent CRM pipeline management
+  - name: Dashboard
+    description: Aggregated Agent CRM KPI metrics and source breakdown
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      operationId: getHealth
+      summary: Check API health and active data adapter mode
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: ok
+                version: 1.0.0
+                adapterMode: mock
+                timestamp: '2026-12-30T12:17:00Z'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /listings:
+    get:
+      tags: [Listings]
+      operationId: listListings
+      summary: Search, filter, sort, and paginate property listings
+      parameters:
+        - name: q
+          in: query
+          description: Free-text keyword matching title, address, city, or description.
+          schema:
+            type: string
+            maxLength: 200
+        - name: city
+          in: query
+          description: Filter by city name (case-insensitive).
+          schema:
+            type: string
+            examples: [Austin, Seattle, Denver, Raleigh]
+        - name: minPrice
+          in: query
+          description: Minimum listing price in USD.
+          schema:
+            type: number
+            minimum: 0
+        - name: maxPrice
+          in: query
+          description: Maximum listing price in USD.
+          schema:
+            type: number
+            minimum: 0
+        - name: minBeds
+          in: query
+          description: Minimum number of bedrooms.
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 20
+        - name: minBaths
+          in: query
+          description: Minimum number of bathrooms.
+          schema:
+            type: number
+            minimum: 0
+            maximum: 20
+        - name: minSqft
+          in: query
+          description: Minimum living area in square feet.
+          schema:
+            type: integer
+            minimum: 0
+        - name: propertyType
+          in: query
+          description: Filter by one or more property types.
+          explode: true
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/PropertyType'
+        - name: status
+          in: query
+          description: Filter by listing market status.
+          schema:
+            $ref: '#/components/schemas/ListingStatus'
+        - name: amenities
+          in: query
+          description: Filter listings containing all specified amenity codes.
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+              examples: [backyard, pool, garage, home_office]
+        - name: sortBy
+          in: query
+          description: Sort order for matched listings.
+          schema:
+            $ref: '#/components/schemas/ListingSortBy'
+            default: featured
+        - name: page
+          in: query
+          description: 1-based page number.
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Number of listings per page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 12
+      responses:
+        '200':
+          description: Paginated list of matching property listings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingListResponse'
+              example:
+                items:
+                  - id: lst-aus-001
+                    title: Sunlit Craftsman with Private Backyard
+                    address: 1428 Maple Creek Dr
+                    city: Austin
+                    state: TX
+                    zipCode: '78704'
+                    price: 625000
+                    beds: 3
+                    baths: 2.5
+                    sqft: 1840
+                    lotSizeSqft: 6400
+                    yearBuilt: 2018
+                    propertyType: SINGLE_FAMILY
+                    status: FOR_SALE
+                    hoaFeeMonthly: 45
+                    annualPropertyTax: 8400
+                    annualInsuranceEstimate: 1920
+                    description: Bright open-concept craftsman home featuring white oak floors, chef's kitchen, and a fenced backyard ideal for entertaining.
+                    amenities: [backyard, garage, patio, home_office]
+                    images:
+                      - /images/listings/aus-001-ext.jpg
+                      - /images/listings/aus-001-living.jpg
+                      - /images/listings/aus-001-kitchen.jpg
+                    coordinates:
+                      lat: 30.2448
+                      lng: -97.7634
+                    mapPosition:
+                      xPercent: 42
+                      yPercent: 56
+                    agent:
+                      name: Hannah Brooks
+                      title: Senior Buyer Specialist
+                      email: hannah.brooks@propflow-ai.example
+                      phone: '+1-512-555-0148'
+                    listedAt: '2026-12-18T15:30:00Z'
+                pagination:
+                  page: 1
+                  pageSize: 12
+                  totalItems: 14
+                  totalPages: 2
+                  hasNextPage: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /listings/{id}:
+    get:
+      tags: [Listings]
+      operationId: getListingById
+      summary: Retrieve full details for a single listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Unique listing identifier.
+          schema:
+            type: string
+            minLength: 1
+            examples: [lst-aus-001]
+      responses:
+        '200':
+          description: Full property listing detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Listing'
+              example:
+                id: lst-aus-001
+                title: Sunlit Craftsman with Private Backyard
+                address: 1428 Maple Creek Dr
+                city: Austin
+                state: TX
+                zipCode: '78704'
+                price: 625000
+                beds: 3
+                baths: 2.5
+                sqft: 1840
+                lotSizeSqft: 6400
+                yearBuilt: 2018
+                propertyType: SINGLE_FAMILY
+                status: FOR_SALE
+                hoaFeeMonthly: 45
+                annualPropertyTax: 8400
+                annualInsuranceEstimate: 1920
+                description: Bright open-concept craftsman home featuring white oak floors, chef's kitchen, and a fenced backyard ideal for entertaining.
+                amenities: [backyard, garage, patio, home_office]
+                images:
+                  - /images/listings/aus-001-ext.jpg
+                  - /images/listings/aus-001-living.jpg
+                  - /images/listings/aus-001-kitchen.jpg
+                coordinates:
+                  lat: 30.2448
+                  lng: -97.7634
+                mapPosition:
+                  xPercent: 42
+                  yPercent: 56
+                agent:
+                  name: Hannah Brooks
+                  title: Senior Buyer Specialist
+                  email: hannah.brooks@propflow-ai.example
+                  phone: '+1-512-555-0148'
+                listedAt: '2026-12-18T15:30:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /search/ai-parse:
+    post:
+      tags: [AI Search]
+      operationId: parseAiSearchQuery
+      summary: Parse a natural-language English property query into structured filters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIParseRequest'
+            example:
+              query: 2-bedroom home under $650k with backyard
+              context:
+                preferredCurrency: USD
+      responses:
+        '200':
+          description: Structured filters, UI chips, confidence score, and warnings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIParseResult'
+              example:
+                originalQuery: 2-bedroom home under $650k with backyard
+                parsedFilters:
+                  maxPrice: 650000
+                  minBeds: 2
+                  propertyTypes: [SINGLE_FAMILY]
+                  amenities: [backyard]
+                chips:
+                  - key: minBeds
+                    label: 2+ Beds
+                    value: '2'
+                  - key: maxPrice
+                    label: Under $650K
+                    value: '650000'
+                  - key: propertyType
+                    label: House
+                    value: SINGLE_FAMILY
+                  - key: amenity:backyard
+                    label: Backyard
+                    value: backyard
+                confidence: 0.94
+                parserMode: RULE_BASED
+                fallbackUsed: false
+                summary: AI parsed 4 filters from your query.
+                warnings: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /leads:
+    get:
+      tags: [Leads]
+      operationId: listLeads
+      summary: Retrieve CRM leads with optional pipeline and source filtering
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/LeadStatus'
+        - name: source
+          in: query
+          schema:
+            $ref: '#/components/schemas/LeadSource'
+        - name: q
+          in: query
+          description: Search buyer name, email, or listing title.
+          schema:
+            type: string
+            maxLength: 120
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        '200':
+          description: Paginated list of CRM leads sorted newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeadListResponse'
+              example:
+                items:
+                  - id: lead-001
+                    listingId: lst-aus-001
+                    listingTitle: Sunlit Craftsman with Private Backyard
+                    buyerName: David Carter
+                    buyerEmail: david.carter@example.com
+                    buyerPhone: '+1-512-555-0192'
+                    preferredDate: '2027-01-05'
+                    preferredTimeSlot: AFTERNOON
+                    message: Interested in viewing the backyard layout and garage width.
+                    status: NEW
+                    source: AI_SEARCH
+                    aiQueryUsed: 2-bedroom home under $650k with backyard
+                    createdAt: '2026-12-30T11:45:00Z'
+                    updatedAt: '2026-12-30T11:45:00Z'
+                pagination:
+                  page: 1
+                  pageSize: 25
+                  totalItems: 8
+                  totalPages: 1
+                  hasNextPage: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags: [Leads]
+      operationId: createLead
+      summary: Submit a new buyer tour request lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLeadRequest'
+            example:
+              listingId: lst-aus-001
+              buyerName: Claire Bennett
+              buyerEmail: claire.bennett@example.com
+              buyerPhone: '+1-512-555-0181'
+              preferredDate: '2027-01-08'
+              preferredTimeSlot: MORNING
+              message: We would love a weekend-ready tour slot if available.
+              source: AI_SEARCH
+              aiQueryUsed: 2-bedroom home under $650k with backyard
+      responses:
+        '201':
+          description: Lead created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+              example:
+                id: lead-009
+                listingId: lst-aus-001
+                listingTitle: Sunlit Craftsman with Private Backyard
+                buyerName: Claire Bennett
+                buyerEmail: claire.bennett@example.com
+                buyerPhone: '+1-512-555-0181'
+                preferredDate: '2027-01-08'
+                preferredTimeSlot: MORNING
+                message: We would love a weekend-ready tour slot if available.
+                status: NEW
+                source: AI_SEARCH
+                aiQueryUsed: 2-bedroom home under $650k with backyard
+                createdAt: '2026-12-30T12:18:00Z'
+                updatedAt: '2026-12-30T12:18:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /leads/{id}:
+    patch:
+      tags: [Leads]
+      operationId: updateLead
+      summary: Update CRM lead pipeline status or tour details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Unique lead identifier.
+          schema:
+            type: string
+            minLength: 1
+            examples: [lead-001]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLeadRequest'
+            example:
+              status: SCHEDULED
+              preferredDate: '2027-01-09'
+              preferredTimeSlot: AFTERNOON
+      responses:
+        '200':
+          description: Lead updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lead'
+              example:
+                id: lead-001
+                listingId: lst-aus-001
+                listingTitle: Sunlit Craftsman with Private Backyard
+                buyerName: David Carter
+                buyerEmail: david.carter@example.com
+                buyerPhone: '+1-512-555-0192'
+                preferredDate: '2027-01-09'
+                preferredTimeSlot: AFTERNOON
+                message: Interested in viewing the backyard layout and garage width.
+                status: SCHEDULED
+                source: AI_SEARCH
+                aiQueryUsed: 2-bedroom home under $650k with backyard
+                createdAt: '2026-12-30T11:45:00Z'
+                updatedAt: '2026-12-30T12:20:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /dashboard/stats:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboardStats
+      summary: Retrieve aggregated Agent CRM KPI metrics and source breakdown
+      responses:
+        '200':
+          description: Current Agent CRM statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+              example:
+                totalLeads: 8
+                newLeads: 3
+                contactedLeads: 2
+                scheduledLeads: 2
+                closedLeads: 1
+                conversionRate: 37.5
+                pipelineBreakdown:
+                  - status: NEW
+                    count: 3
+                    percentage: 37.5
+                  - status: CONTACTED
+                    count: 2
+                    percentage: 25.0
+                  - status: SCHEDULED
+                    count: 2
+                    percentage: 25.0
+                  - status: CLOSED
+                    count: 1
+                    percentage: 12.5
+                sourceBreakdown:
+                  - source: AI_SEARCH
+                    count: 3
+                    percentage: 37.5
+                  - source: AI_CHATBOT
+                    count: 1
+                    percentage: 12.5
+                  - source: ORGANIC_SEARCH
+                    count: 2
+                    percentage: 25.0
+                  - source: MAP_PIN
+                    count: 1
+                    percentage: 12.5
+                  - source: REFERRAL
+                    count: 1
+                    percentage: 12.5
+                generatedAt: '2026-12-30T12:20:00Z'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  responses:
+    BadRequest:
+      description: Malformed request or invalid query/path parameter
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorEnvelope'
+          example:
+            error:
+              code: BAD_REQUEST
+              message: minPrice must be less than or equal to maxPrice.
+              status: 400
+              details:
+                - field: minPrice
+                  issue: Cannot exceed maxPrice (500000).
+              requestId: req_01jgc8k4m7q2
+              timestamp: '2026-12-30T12:20:00Z'
+    NotFound:
+      description: Requested resource was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorEnvelope'
+          example:
+            error:
+              code: NOT_FOUND
+              message: Listing with id 'lst-unknown-999' was not found.
+              status: 404
+              details: []
+              requestId: req_01jgc8k9v2r5
+              timestamp: '2026-12-30T12:20:00Z'
+    UnprocessableEntity:
+      description: Request payload failed semantic or business validation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorEnvelope'
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: One or more fields failed validation.
+              status: 422
+              details:
+                - field: buyerEmail
+                  issue: Please enter a valid email address.
+                - field: preferredDate
+                  issue: Tour date must be today or a future date.
+              requestId: req_01jgc8ke5p8w
+              timestamp: '2026-12-30T12:20:00Z'
+    InternalServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorEnvelope'
+          example:
+            error:
+              code: INTERNAL_ERROR
+              message: Something went wrong while processing your request. Please try again.
+              status: 500
+              details: []
+              requestId: req_01jgc8kj1x4z
+              timestamp: '2026-12-30T12:20:00Z'
+
+  schemas:
+    PropertyType:
+      type: string
+      enum: [SINGLE_FAMILY, CONDO, TOWNHOUSE, MULTI_FAMILY]
+
+    ListingStatus:
+      type: string
+      enum: [FOR_SALE, PENDING, PRICE_REDUCED, NEW_LISTING]
+
+    ListingSortBy:
+      type: string
+      enum: [featured, price_asc, price_desc, newest, beds_desc, sqft_desc]
+
+    ParserMode:
+      type: string
+      enum: [RULE_BASED, LLM_API]
+
+    LeadStatus:
+      type: string
+      enum: [NEW, CONTACTED, SCHEDULED, CLOSED]
+
+    LeadSource:
+      type: string
+      enum: [AI_SEARCH, AI_CHATBOT, ORGANIC_SEARCH, MAP_PIN, REFERRAL]
+
+    TourTimeSlot:
+      type: string
+      enum: [MORNING, AFTERNOON, EVENING]
+
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required: [status, version, adapterMode, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        version:
+          type: string
+        adapterMode:
+          type: string
+          enum: [mock, api]
+        timestamp:
+          type: string
+          format: date-time
+
+    PaginationMeta:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, totalItems, totalPages, hasNextPage]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        totalItems:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+        hasNextPage:
+          type: boolean
+
+    Coordinates:
+      type: object
+      additionalProperties: false
+      required: [lat, lng]
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+
+    MapPosition:
+      type: object
+      additionalProperties: false
+      description: Relative coordinates for the zero-dependency SVG/CSS interactive map.
+      required: [xPercent, yPercent]
+      properties:
+        xPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        yPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    AgentSummary:
+      type: object
+      additionalProperties: false
+      required: [name, title, email, phone]
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+
+    Listing:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - address
+        - city
+        - state
+        - zipCode
+        - price
+        - beds
+        - baths
+        - sqft
+        - yearBuilt
+        - propertyType
+        - status
+        - hoaFeeMonthly
+        - annualPropertyTax
+        - annualInsuranceEstimate
+        - description
+        - amenities
+        - images
+        - coordinates
+        - mapPosition
+        - agent
+        - listedAt
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        zipCode:
+          type: string
+          pattern: '^[0-9]{5}$'
+        price:
+          type: number
+          minimum: 0
+        beds:
+          type: integer
+          minimum: 0
+        baths:
+          type: number
+          minimum: 0
+        sqft:
+          type: integer
+          minimum: 0
+        lotSizeSqft:
+          type: ['integer', 'null']
+          minimum: 0
+        yearBuilt:
+          type: integer
+          minimum: 1800
+          maximum: 2100
+        propertyType:
+          $ref: '#/components/schemas/PropertyType'
+        status:
+          $ref: '#/components/schemas/ListingStatus'
+        hoaFeeMonthly:
+          type: number
+          minimum: 0
+        annualPropertyTax:
+          type: number
+          minimum: 0
+        annualInsuranceEstimate:
+          type: number
+          minimum: 0
+        description:
+          type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          minItems: 1
+          items:
+            type: string
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        mapPosition:
+          $ref: '#/components/schemas/MapPosition'
+        agent:
+          $ref: '#/components/schemas/AgentSummary'
+        listedAt:
+          type: string
+          format: date-time
+
+    ListingListResponse:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Listing'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    AIParseRequest:
+      type: object
+      additionalProperties: false
+      required: [query]
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 300
+        context:
+          type: object
+          additionalProperties: true
+          description: Optional UI context such as preferred currency or active city.
+
+    ParsedFilters:
+      type: object
+      additionalProperties: false
+      properties:
+        q:
+          type: string
+        city:
+          type: string
+        minPrice:
+          type: number
+          minimum: 0
+        maxPrice:
+          type: number
+          minimum: 0
+        minBeds:
+          type: integer
+          minimum: 0
+        minBaths:
+          type: number
+          minimum: 0
+        minSqft:
+          type: integer
+          minimum: 0
+        propertyTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PropertyType'
+        amenities:
+          type: array
+          items:
+            type: string
+
+    FilterChip:
+      type: object
+      additionalProperties: false
+      required: [key, label, value]
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        value:
+          type: string
+
+    AIParseResult:
+      type: object
+      additionalProperties: false
+      required:
+        - originalQuery
+        - parsedFilters
+        - chips
+        - confidence
+        - parserMode
+        - fallbackUsed
+        - summary
+        - warnings
+      properties:
+        originalQuery:
+          type: string
+        parsedFilters:
+          $ref: '#/components/schemas/ParsedFilters'
+        chips:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilterChip'
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        parserMode:
+          $ref: '#/components/schemas/ParserMode'
+        fallbackUsed:
+          type: boolean
+        summary:
+          type: string
+        warnings:
+          type: array
+          items:
+            type: string
+
+    Lead:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - listingId
+        - listingTitle
+        - buyerName
+        - buyerEmail
+        - preferredDate
+        - preferredTimeSlot
+        - status
+        - source
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+        listingId:
+          type: string
+        listingTitle:
+          type: string
+        buyerName:
+          type: string
+        buyerEmail:
+          type: string
+          format: email
+        buyerPhone:
+          type: ['string', 'null']
+        preferredDate:
+          type: string
+          format: date
+        preferredTimeSlot:
+          $ref: '#/components/schemas/TourTimeSlot'
+        message:
+          type: ['string', 'null']
+        status:
+          $ref: '#/components/schemas/LeadStatus'
+        source:
+          $ref: '#/components/schemas/LeadSource'
+        aiQueryUsed:
+          type: ['string', 'null']
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    LeadListResponse:
+      type: object
+      additionalProperties: false
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lead'
+        pagination:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    CreateLeadRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - listingId
+        - buyerName
+        - buyerEmail
+        - preferredDate
+        - preferredTimeSlot
+        - source
+      properties:
+        listingId:
+          type: string
+          minLength: 1
+        buyerName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        buyerEmail:
+          type: string
+          format: email
+          maxLength: 160
+        buyerPhone:
+          type: ['string', 'null']
+          maxLength: 30
+        preferredDate:
+          type: string
+          format: date
+          description: Must be today or a future date (validated server- and client-side).
+        preferredTimeSlot:
+          $ref: '#/components/schemas/TourTimeSlot'
+        message:
+          type: ['string', 'null']
+          maxLength: 1000
+        source:
+          $ref: '#/components/schemas/LeadSource'
+        aiQueryUsed:
+          type: ['string', 'null']
+          maxLength: 300
+
+    UpdateLeadRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        status:
+          $ref: '#/components/schemas/LeadStatus'
+        preferredDate:
+          type: string
+          format: date
+        preferredTimeSlot:
+          $ref: '#/components/schemas/TourTimeSlot'
+        message:
+          type: ['string', 'null']
+          maxLength: 1000
+
+    PipelineBreakdownItem:
+      type: object
+      additionalProperties: false
+      required: [status, count, percentage]
+      properties:
+        status:
+          $ref: '#/components/schemas/LeadStatus'
+        count:
+          type: integer
+          minimum: 0
+        percentage:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    SourceBreakdownItem:
+      type: object
+      additionalProperties: false
+      required: [source, count, percentage]
+      properties:
+        source:
+          $ref: '#/components/schemas/LeadSource'
+        count:
+          type: integer
+          minimum: 0
+        percentage:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    DashboardStats:
+      type: object
+      additionalProperties: false
+      required:
+        - totalLeads
+        - newLeads
+        - contactedLeads
+        - scheduledLeads
+        - closedLeads
+        - conversionRate
+        - pipelineBreakdown
+        - sourceBreakdown
+        - generatedAt
+      properties:
+        totalLeads:
+          type: integer
+          minimum: 0
+        newLeads:
+          type: integer
+          minimum: 0
+        contactedLeads:
+          type: integer
+          minimum: 0
+        scheduledLeads:
+          type: integer
+          minimum: 0
+        closedLeads:
+          type: integer
+          minimum: 0
+        conversionRate:
+          type: number
+          minimum: 0
+          maximum: 100
+        pipelineBreakdown:
+          type: array
+          items:
+            $ref: '#/components/schemas/PipelineBreakdownItem'
+        sourceBreakdown:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceBreakdownItem'
+        generatedAt:
+          type: string
+          format: date-time
+
+    ApiErrorDetail:
+      type: object
+      additionalProperties: false
+      required: [field, issue]
+      properties:
+        field:
+          type: string
+        issue:
+          type: string
+
+    ApiErrorPayload:
+      type: object
+      additionalProperties: false
+      required: [code, message, status, details, requestId, timestamp]
+      properties:
+        code:
+          type: string
+          enum: [BAD_REQUEST, NOT_FOUND, VALIDATION_ERROR, INTERNAL_ERROR]
+        message:
+          type: string
+        status:
+          type: integer
+          enum: [400, 404, 422, 500]
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiErrorDetail'
+        requestId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    ApiErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ApiErrorPayload'

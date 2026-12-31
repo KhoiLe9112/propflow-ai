@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle, Info, List, Map as MapIcon, SearchX } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { FilterChip, Listing } from "@/domain/types";
 import {
   cn,
@@ -90,14 +90,31 @@ export function BuyView() {
     setFilters,
     clearFilters,
     aiResult,
+    setAiResult,
     applyAiResult,
     openListing,
   } = useApp();
 
+  const stickyBarRef = useRef<HTMLDivElement | null>(null);
+  const [stickyBarHeight, setStickyBarHeight] = useState(148);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hoveredCardId, setHoveredCardId] = useState<string | null>(null);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [showSkeleton, setShowSkeleton] = useState(false);
+
+  useEffect(() => {
+    const el = stickyBarRef.current;
+    if (!el) return;
+    const update = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      if (h > 0) setStickyBarHeight(h);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const matchedListings = useMemo(
     () =>
@@ -142,6 +159,21 @@ export function BuyView() {
       }
       return next;
     });
+
+    setAiResult((prev) => {
+      if (!prev) return null;
+      const remainingChips = prev.chips.filter(
+        (c) => !(c.key === chip.key && c.value === chip.value),
+      );
+      if (remainingChips.length === 0) {
+        return null;
+      }
+      return {
+        ...prev,
+        chips: remainingChips,
+        summary: `AI parsed ${remainingChips.length} active ${remainingChips.length === 1 ? "filter" : "filters"} from your query.`,
+      };
+    });
   };
 
   const handleSelectPin = (id: string | null) => {
@@ -168,18 +200,23 @@ export function BuyView() {
 
   const isLoading = allListings.length === 0 || showSkeleton;
 
+  const mapTopOffset = 64 + stickyBarHeight + 16;
+
   return (
     <div className="min-h-[calc(100vh-64px)] bg-page">
       {/* Sticky AI Search & Filter Header */}
-      <div className="sticky top-16 z-30 border-b border-line-subtle bg-card/95 backdrop-blur-md">
-        <div className="mx-auto max-w-[1440px] space-y-3 px-4 py-3 sm:px-5">
-          <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center">
+      <div
+        ref={stickyBarRef}
+        className="sticky top-16 z-30 border-b border-line-subtle bg-card/95 backdrop-blur-md"
+      >
+        <div className="mx-auto max-w-[1440px] space-y-2.5 px-4 py-3 sm:px-5">
+          <div className="flex flex-col gap-2.5 2xl:flex-row 2xl:items-center">
             <AiSearchBar
               key={aiResult?.originalQuery ?? "empty"}
               initialValue={aiResult?.originalQuery ?? ""}
               variant="compact"
               onParsed={(res) => applyAiResult(res, false)}
-              className="xl:max-w-[440px]"
+              className="2xl:max-w-[440px]"
             />
             <div className="min-w-0 flex-1">
               <FilterBar
@@ -223,7 +260,7 @@ export function BuyView() {
 
           {/* Mobile List / Map Toggle */}
           <div className="flex items-center justify-between gap-2 lg:hidden">
-            <p className="text-xs font-semibold text-ink-secondary tabular-nums-lining">
+            <p className="min-w-0 flex-1 truncate text-xs font-semibold text-ink-secondary tabular-nums-lining">
               {matchedListings.length === 0
                 ? "No homes found"
                 : matchedListings.length === 1
@@ -233,20 +270,20 @@ export function BuyView() {
             <div
               role="group"
               aria-label="Mobile view switcher"
-              className="inline-flex rounded-full border border-line-strong bg-sunken p-0.5"
+              className="inline-flex shrink-0 rounded-full border border-line-strong bg-sunken p-0.5"
             >
               <button
                 type="button"
                 aria-pressed={mobileView === "list"}
                 onClick={() => setMobileView("list")}
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition",
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition",
                   mobileView === "list"
                     ? "bg-primary text-[var(--on-primary)]"
                     : "text-ink-secondary",
                 )}
               >
-                <List className="h-3.5 w-3.5" />
+                <List className="h-3.5 w-3.5 shrink-0" />
                 List view
               </button>
               <button
@@ -254,13 +291,13 @@ export function BuyView() {
                 aria-pressed={mobileView === "map"}
                 onClick={() => setMobileView("map")}
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition",
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition",
                   mobileView === "map"
                     ? "bg-primary text-[var(--on-primary)]"
                     : "text-ink-secondary",
                 )}
               >
-                <MapIcon className="h-3.5 w-3.5" />
+                <MapIcon className="h-3.5 w-3.5 shrink-0" />
                 Map view
               </button>
             </div>
@@ -325,18 +362,30 @@ export function BuyView() {
                     isHighlighted={hoveredId === listing.id || selectedPinId === listing.id}
                     onToggleSave={toggleSaved}
                     onSelect={(item) => handleOpenDetails(item, false)}
-                    onMouseEnter={() => setHoveredId(listing.id)}
-                    onMouseLeave={() => setHoveredId(null)}
+                    onMouseEnter={() => {
+                      setHoveredId(listing.id);
+                      setHoveredCardId(listing.id);
+                    }}
+                    onMouseLeave={() => {
+                      setHoveredId((prev) => (prev === listing.id ? null : prev));
+                      setHoveredCardId((prev) => (prev === listing.id ? null : prev));
+                    }}
                   />
                 ))}
               </div>
             )}
           </div>
 
-          {/* Right Column: Sticky Leaflet + CARTO Map */}
+          {/* Right Column: Sticky Leaflet + OpenStreetMap Map */}
           <div
+            style={
+              {
+                "--buy-map-top": `${mapTopOffset}px`,
+                "--buy-map-h": `max(420px, calc(100vh - ${mapTopOffset + 20}px))`,
+              } as React.CSSProperties
+            }
             className={cn(
-              "lg:sticky lg:top-[216px] lg:h-[calc(100vh-236px)] xl:top-[184px] xl:h-[calc(100vh-204px)]",
+              "lg:sticky lg:top-[var(--buy-map-top)] lg:h-[var(--buy-map-h)]",
               mobileView === "list" ? "hidden lg:block" : "block h-[calc(100vh-240px)] min-h-[440px]",
             )}
           >
@@ -344,6 +393,7 @@ export function BuyView() {
               listings={matchedListings}
               theme={theme}
               hoveredId={hoveredId}
+              hoveredCardId={hoveredCardId}
               selectedId={selectedPinId}
               onHoverListing={setHoveredId}
               onSelectListing={handleSelectPin}

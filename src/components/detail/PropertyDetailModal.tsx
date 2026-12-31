@@ -49,10 +49,12 @@ export function PropertyDetailModal() {
     toggleSaved,
     createLead,
     closeListing,
+    assistOpen,
     setAssistOpen,
   } = useApp();
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const submittingRef = useRef(false);
   const [photoIndex, setPhotoIndex] = useState(0);
 
   // Tour form state
@@ -86,6 +88,7 @@ export function PropertyDetailModal() {
     setErrors({});
     setSubmitted(false);
     setSubmitting(false);
+    submittingRef.current = false;
     setMessage("");
     setPreferredDate(dateCards[0]?.iso ?? getFutureDateISO(1));
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -105,6 +108,7 @@ export function PropertyDetailModal() {
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (assistOpen) return;
       if (e.key === "Escape") {
         closeListing();
       } else if (e.key === "ArrowRight") {
@@ -118,7 +122,7 @@ export function PropertyDetailModal() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [activeListing, closeListing]);
+  }, [activeListing, assistOpen, closeListing]);
 
   if (!activeListing) return null;
 
@@ -129,7 +133,7 @@ export function PropertyDetailModal() {
 
   const handleSubmitTour = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submittingRef.current || submitting) return;
 
     const validationErrors = validateLeadForm({
       buyerName,
@@ -143,6 +147,7 @@ export function PropertyDetailModal() {
       return;
     }
 
+    submittingRef.current = true;
     setErrors({});
     setSubmitting(true);
     try {
@@ -176,6 +181,7 @@ export function PropertyDetailModal() {
         tone: "error",
       });
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -216,10 +222,11 @@ export function PropertyDetailModal() {
             <button
               type="button"
               onClick={() => setAssistOpen(true)}
-              className="hidden h-9 items-center gap-1.5 rounded-full border border-line-strong bg-card px-3 text-xs font-semibold text-ink-primary transition hover:bg-sunken sm:inline-flex"
+              aria-label="Ask PropFlow Assist about this home"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line-strong bg-card text-xs font-semibold text-ink-primary transition hover:bg-sunken sm:w-auto sm:px-3"
             >
               <Sparkles className="h-3.5 w-3.5 text-accent" />
-              Ask Assist
+              <span className="hidden sm:inline">Ask Assist</span>
             </button>
             <button
               type="button"
@@ -489,6 +496,8 @@ export function PropertyDetailModal() {
                         ))}
                       </div>
                       <input
+                        id="tour-date"
+                        name="preferredDate"
                         type="date"
                         aria-label="Preferred tour date"
                         min={getLocalTodayISO()}
@@ -537,6 +546,7 @@ export function PropertyDetailModal() {
                       </label>
                       <input
                         id="tour-name"
+                        name="buyerName"
                         type="text"
                         value={buyerName}
                         onChange={(e) => {
@@ -559,6 +569,7 @@ export function PropertyDetailModal() {
                       </label>
                       <input
                         id="tour-email"
+                        name="buyerEmail"
                         type="email"
                         value={buyerEmail}
                         onChange={(e) => {
@@ -581,6 +592,7 @@ export function PropertyDetailModal() {
                       </label>
                       <input
                         id="tour-phone"
+                        name="buyerPhone"
                         type="tel"
                         value={buyerPhone}
                         onChange={(e) => {
@@ -603,6 +615,7 @@ export function PropertyDetailModal() {
                       </label>
                       <textarea
                         id="tour-note"
+                        name="message"
                         rows={2}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}

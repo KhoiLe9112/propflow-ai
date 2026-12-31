@@ -2,7 +2,7 @@ import type { Listing } from "@/domain/types";
 
 /**
  * 14 fictional U.S. residential listings across Austin, Seattle, Denver, and Raleigh.
- * All coordinates are accurate inland residential locations for Leaflet + OSM/CARTO.
+ * All coordinates are accurate inland residential locations for Leaflet + OpenStreetMap.
  * All images are locally stored Unsplash assets (see public/images/attribution.md).
  */
 export const SEED_LISTINGS: Listing[] = [

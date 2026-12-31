@@ -31,7 +31,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "PropFlow AI — Real Estate Search, Interactive Map & Agent CRM",
   description:
-    "Modern real estate marketplace featuring natural-language AI search, Leaflet/CARTO interactive maps, mortgage modeling, and an Agent CRM pipeline.",
+    "Modern real estate marketplace featuring natural-language AI search, Leaflet/OpenStreetMap interactive maps, mortgage modeling, and an Agent CRM pipeline.",
   icons: {
     icon: "/favicon.svg",
   },

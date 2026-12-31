@@ -43,7 +43,7 @@ export function AppFooter() {
             <h3 className="font-display text-sm font-bold text-ink-primary">Architecture Notes</h3>
             <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
               <li>Next.js 15 App Router · React 19 · TypeScript</li>
-              <li>Leaflet + OpenStreetMap / CARTO basemaps</li>
+              <li>Leaflet + OpenStreetMap basemaps</li>
               <li>Adapter-ready for Spring Boot 3 + PostgreSQL</li>
               <li>Rule-based AI parser (LLM API upgrade-ready)</li>
             </ul>

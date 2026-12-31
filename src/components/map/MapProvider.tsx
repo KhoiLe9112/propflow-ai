@@ -19,6 +19,7 @@ export interface MapProviderProps {
   listings: Listing[];
   theme: "light" | "dark";
   hoveredId: string | null;
+  hoveredCardId?: string | null;
   selectedId: string | null;
   onHoverListing: (id: string | null) => void;
   onSelectListing: (id: string | null) => void;
@@ -27,7 +28,7 @@ export interface MapProviderProps {
 
 /**
  * Map provider abstraction.
- * Phase 1 uses Leaflet + OpenStreetMap / CARTO ($0, no API key required).
+ * Phase 1 uses Leaflet + OpenStreetMap direct tiles ($0, no API key required, no watermark).
  * Future adapter switch: NEXT_PUBLIC_MAP_PROVIDER=google (with NEXT_PUBLIC_GOOGLE_MAPS_API_KEY).
  */
 export function MapProvider(props: MapProviderProps) {

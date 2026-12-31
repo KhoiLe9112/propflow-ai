@@ -54,12 +54,24 @@ export function PropFlowAssist() {
   const [tourSubmitting, setTourSubmitting] = useState(false);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
+  const tourSubmittingRef = useRef(false);
 
   useEffect(() => {
     if (assistOpen) {
       listEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages, assistOpen]);
+
+  useEffect(() => {
+    if (!assistOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAssistOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [assistOpen, setAssistOpen]);
 
   useEffect(() => {
     if (activeListing?.id) {
@@ -115,7 +127,7 @@ export function PropFlowAssist() {
 
   const handleTourSubmit = async (e: React.FormEvent, messageId: string) => {
     e.preventDefault();
-    if (tourSubmitting) return;
+    if (tourSubmittingRef.current || tourSubmitting) return;
 
     const errs = validateLeadForm({
       buyerName: tourName,
@@ -130,6 +142,7 @@ export function PropFlowAssist() {
     const chosenId = tourListingId || activeListing?.id || allListings[0]?.id;
     if (!chosenId) return;
 
+    tourSubmittingRef.current = true;
     setTourErrors({});
     setTourSubmitting(true);
     try {
@@ -169,6 +182,7 @@ export function PropFlowAssist() {
         },
       });
     } finally {
+      tourSubmittingRef.current = false;
       setTourSubmitting(false);
     }
   };
@@ -193,7 +207,7 @@ export function PropFlowAssist() {
         <div
           role="dialog"
           aria-label="PropFlow Assist Chatbot"
-          className="pf-panel-in fixed bottom-3 right-3 z-[65] flex h-[min(580px,calc(100vh-88px))] w-[calc(100vw-24px)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-elevated shadow-modal sm:bottom-5 sm:right-5"
+          className="pf-panel-in fixed bottom-3 right-3 z-[80] flex h-[min(580px,calc(100vh-88px))] w-[calc(100vw-24px)] max-w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-elevated shadow-modal sm:bottom-5 sm:right-5"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-line-subtle bg-gradient-to-r from-[var(--ai-grad-from)] to-[var(--ai-grad-to)] px-4 py-3 text-white">
@@ -288,10 +302,15 @@ export function PropFlowAssist() {
                       className="mt-2 space-y-2 rounded-xl border border-line bg-card p-3"
                     >
                       <div>
-                        <label className="block text-[10px] font-semibold text-ink-secondary">
+                        <label
+                          htmlFor={`assist-tour-listing-${msg.id}`}
+                          className="block text-[10px] font-semibold text-ink-secondary"
+                        >
                           Home
                         </label>
                         <select
+                          id={`assist-tour-listing-${msg.id}`}
+                          name="listingId"
                           aria-label="Select home for tour"
                           value={tourListingId}
                           onChange={(e) => setTourListingId(e.target.value)}
@@ -306,6 +325,8 @@ export function PropFlowAssist() {
                       </div>
                       <div>
                         <input
+                          id={`assist-tour-name-${msg.id}`}
+                          name="buyerName"
                           type="text"
                           value={tourName}
                           onChange={(e) => {
@@ -325,6 +346,8 @@ export function PropFlowAssist() {
                       </div>
                       <div>
                         <input
+                          id={`assist-tour-email-${msg.id}`}
+                          name="buyerEmail"
                           type="email"
                           value={tourEmail}
                           onChange={(e) => {
@@ -344,6 +367,8 @@ export function PropFlowAssist() {
                       </div>
                       <div className="grid grid-cols-2 gap-1.5">
                         <input
+                          id={`assist-tour-date-${msg.id}`}
+                          name="preferredDate"
                           type="date"
                           min={getLocalTodayISO()}
                           value={tourDate}
@@ -356,6 +381,8 @@ export function PropFlowAssist() {
                           className="h-8 w-full rounded-lg border border-line-strong bg-page px-2 text-[11px] text-ink-primary"
                         />
                         <select
+                          id={`assist-tour-slot-${msg.id}`}
+                          name="preferredTimeSlot"
                           value={tourSlot}
                           onChange={(e) => setTourSlot(e.target.value as TourTimeSlot)}
                           aria-label="Preferred time slot"
@@ -396,6 +423,8 @@ export function PropFlowAssist() {
             className="flex shrink-0 items-center gap-2 border-t border-line-subtle bg-card p-3"
           >
             <input
+              id="assist-chat-input"
+              name="assistMessage"
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
