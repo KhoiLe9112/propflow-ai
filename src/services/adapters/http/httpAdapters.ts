@@ -1,6 +1,9 @@
 import type {
   AIParseRequest,
   AIParseResult,
+  AssistChatRequest,
+  AssistChatResponse,
+  AuthLoginResponse,
   CreateLeadRequest,
   DashboardStats,
   HealthResponse,
@@ -8,12 +11,16 @@ import type {
   LeadQueryParams,
   Listing,
   ListingQueryParams,
+  LoginRequest,
   PaginatedResponse,
   UpdateLeadRequest,
+  UserProfile,
 } from "@/domain/types";
 import { createHttpClient } from "@/services/adapters/http/httpClient";
 import type {
   AiSearchService,
+  AssistApiService,
+  AuthService,
   LeadService,
   ListingService,
   ServiceRegistry,
@@ -21,8 +28,32 @@ import type {
   SystemService,
 } from "@/services/contracts";
 
+export const JWT_STORAGE_KEY = "propflow_jwt_token";
+
+export function readStoredJwtToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(JWT_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredJwtToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) {
+      window.localStorage.setItem(JWT_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(JWT_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 /**
- * Phase 2 REST adapters aligned 1-to-1 with docs/02-openapi.yaml (v1.1.0).
+ * Phase 2 REST adapters aligned 1-to-1 with docs/02-openapi.yaml (v2.0.0).
  * Enable with NEXT_PUBLIC_DATA_SOURCE=api and NEXT_PUBLIC_API_BASE_URL=<spring-boot-url>/api/v1.
  */
 function toQueryString(params: Record<string, unknown>): string {
@@ -46,14 +77,20 @@ function toQueryString(params: Record<string, unknown>): string {
 export function createHttpServiceRegistry(baseUrl: string): ServiceRegistry {
   const client = createHttpClient({
     baseUrl,
-    getAuthToken: () => {
-      if (typeof window === "undefined") return null;
-      return window.localStorage.getItem("propflow_jwt_token");
-    },
+    getAuthToken: readStoredJwtToken,
   });
 
   const system: SystemService = {
     getHealth: () => client.request<HealthResponse>("/health"),
+  };
+
+  const auth: AuthService = {
+    login: (input: LoginRequest) =>
+      client.request<AuthLoginResponse>("/auth/login", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    me: () => client.request<UserProfile>("/auth/me"),
   };
 
   const listings: ListingService = {
@@ -67,6 +104,14 @@ export function createHttpServiceRegistry(baseUrl: string): ServiceRegistry {
   const aiSearch: AiSearchService = {
     parseQuery: (input: AIParseRequest) =>
       client.request<AIParseResult>("/search/ai-parse", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+  };
+
+  const assist: AssistApiService = {
+    chat: (input: AssistChatRequest) =>
+      client.request<AssistChatResponse>("/assist/chat", {
         method: "POST",
         body: JSON.stringify(input),
       }),
@@ -96,8 +141,10 @@ export function createHttpServiceRegistry(baseUrl: string): ServiceRegistry {
   return {
     mode: "api",
     system,
+    auth,
     listings,
     aiSearch,
+    assist,
     leads,
     stats,
   };

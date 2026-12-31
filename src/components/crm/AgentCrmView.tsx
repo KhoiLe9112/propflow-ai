@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, Search } from "lucide-react";
+import { Loader2, RefreshCw, RotateCcw, Search, WifiOff } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { LeadSource, LeadStatus } from "@/domain/types";
 import {
@@ -10,6 +10,8 @@ import {
   LEAD_STATUS_LABELS,
   TIME_SLOT_LABELS,
 } from "@/lib/formatters";
+import { ApiStatusBadge } from "@/components/auth/ApiStatusBadge";
+import { useAuth } from "@/components/auth/AuthContext";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { DemoModeBadge } from "@/components/auth/DemoModeBadge";
 import { useApp } from "@/components/layout/AppProviders";
@@ -52,13 +54,25 @@ const STATUS_BADGE_STYLES: Record<LeadStatus, string> = {
 };
 
 export function AgentCrmView() {
-  const { leads, stats, leadsReady, updateLeadStatus, resetDemoData } = useApp();
+  const { mode: authMode } = useAuth();
+  const { leads, stats, leadsReady, apiStatus, updateLeadStatus, resetDemoData, retryConnection } =
+    useApp();
   const { showToast } = useToast();
 
   const [statusFilter, setStatusFilter] = useState<LeadStatus | "ALL">("ALL");
   const [sourceFilter, setSourceFilter] = useState<LeadSource | "ALL">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+
+  const handleRetryConnection = async () => {
+    setRetrying(true);
+    try {
+      await retryConnection();
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   const filteredLeads = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -114,21 +128,27 @@ export function AgentCrmView() {
                 <h1 className="font-editorial text-3xl font-semibold text-ink-primary">
                   Agent CRM Workspace
                 </h1>
-                <DemoModeBadge />
+                {authMode === "demo" && apiStatus === "mock" ? (
+                  <DemoModeBadge />
+                ) : (
+                  <ApiStatusBadge status={apiStatus} />
+                )}
               </div>
               <p className="mt-1 text-sm text-ink-secondary">
                 Track buyer tour requests from AI Search, PropFlow Assist (AI Chatbot), and map
                 pins in real time.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setConfirmOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong bg-card px-4 text-sm font-semibold text-ink-primary transition hover:bg-sunken"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Reset Demo Data
-            </button>
+            {apiStatus === "mock" && (
+              <button
+                type="button"
+                onClick={() => setConfirmOpen(true)}
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-line-strong bg-card px-4 text-sm font-semibold text-ink-primary transition hover:bg-sunken"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Reset Demo Data
+              </button>
+            )}
           </div>
 
           {!leadsReady ? (
@@ -361,9 +381,46 @@ export function AgentCrmView() {
                 </div>
 
                 {filteredLeads.length === 0 ? (
-                  <div className="px-6 py-12 text-center text-sm text-ink-secondary">
-                    No leads match this status.
-                  </div>
+                  apiStatus === "offline" || apiStatus === "degraded" ? (
+                    <div
+                      role="alert"
+                      className="flex flex-col items-center justify-center px-6 py-12 text-center"
+                    >
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger">
+                        <WifiOff className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <p className="mt-3 text-sm font-semibold text-ink-primary">
+                        {apiStatus === "degraded"
+                          ? "Database temporarily unavailable"
+                          : "Unable to load leads"}
+                      </p>
+                      <p className="mt-1 max-w-md text-xs text-ink-secondary">
+                        {apiStatus === "degraded"
+                          ? "The server responded, but PostgreSQL is currently down. Data operations may fail."
+                          : "Could not reach the Backend API to fetch CRM leads. Check that the server is running and try again."}
+                      </p>
+                      <button
+                        type="button"
+                        disabled={retrying}
+                        onClick={() => void handleRetryConnection()}
+                        className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-[var(--on-primary)] transition hover:bg-primary-hover disabled:opacity-60"
+                      >
+                        {retrying ? (
+                          <Loader2
+                            className="h-3.5 w-3.5 motion-safe:animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        <span>{retrying ? "Checking…" : "Retry Connection"}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="px-6 py-12 text-center text-sm text-ink-secondary">
+                      No leads match this status.
+                    </div>
+                  )
                 ) : (
                   <>
                     {/* Desktop Table */}

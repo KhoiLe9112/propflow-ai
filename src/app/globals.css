@@ -107,6 +107,7 @@
   --shadow-modal: 0 24px 64px rgba(26, 24, 22, 0.24);
   --shadow-pin: 0 3px 10px rgba(26, 24, 22, 0.22);
   --shadow-pin-active: 0 8px 22px rgba(26, 24, 22, 0.36);
+  --shadow-focus-ring: 0 0 0 3px rgba(26, 24, 22, 0.22);
 
   --header-h: 64px;
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -211,6 +212,7 @@
   --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.72);
   --shadow-pin: 0 4px 12px rgba(0, 0, 0, 0.55);
   --shadow-pin-active: 0 8px 24px rgba(240, 113, 103, 0.35);
+  --shadow-focus-ring: 0 0 0 3px rgba(245, 242, 238, 0.28);
 }
 
 html {

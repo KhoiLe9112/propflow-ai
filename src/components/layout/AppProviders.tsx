@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type {
   AIParseResult,
+  ApiConnectionStatus,
   CreateLeadRequest,
   DashboardStats,
   Lead,
@@ -15,8 +16,9 @@ import type {
   PropertyType,
 } from "@/domain/types";
 import { getServices } from "@/services";
+import { HttpApiError, subscribeApiEvents } from "@/services/adapters/http/httpClient";
 import { computeDashboardStats } from "@/services/adapters/mock/mockStatsAdapter";
-import { AuthProvider } from "@/components/auth/AuthContext";
+import { AuthProvider, useAuth } from "@/components/auth/AuthContext";
 import { ToastProvider, useToast } from "@/components/ui/ToastProvider";
 
 const THEME_STORAGE_KEY = "propflow_theme";
@@ -44,6 +46,8 @@ export const DEFAULT_FILTERS: SearchFilterState = {
 interface AppContextValue {
   theme: "light" | "dark";
   toggleTheme: () => void;
+  apiStatus: ApiConnectionStatus;
+  retryConnection: () => Promise<boolean>;
   allListings: Listing[];
   savedIds: string[];
   toggleSaved: (id: string) => void;
@@ -85,9 +89,13 @@ const EMPTY_STATS: DashboardStats = {
 function AppStateInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const { mode: authMode, role, isAuthenticated } = useAuth();
   const services = useMemo(() => getServices(), []);
 
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [apiStatus, setApiStatus] = useState<ApiConnectionStatus>(
+    services.mode === "api" ? "checking" : "mock",
+  );
   const [allListings, setAllListings] = useState<Listing[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -101,6 +109,9 @@ function AppStateInner({ children }: { children: React.ReactNode }) {
   const [activeListingSource, setActiveListingSource] = useState<LeadSource>("ORGANIC_SEARCH");
   const [focusCalculatorOnOpen, setFocusCalculatorOnOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
+
+  const canReadCrm =
+    authMode === "demo" || (isAuthenticated && (role === "AGENT" || role === "ADMIN"));
 
   // Hydrate theme
   useEffect(() => {
@@ -159,35 +170,114 @@ function AppStateInner({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Load listings + leads + stats via service adapters
-  const refreshLeadsAndStats = useCallback(async () => {
-    const [leadRes, nextStats] = await Promise.all([
-      services.leads.list({ page: 1, pageSize: 100 }),
-      services.stats.getDashboardStats(),
-    ]);
-    setLeads(leadRes.items);
-    setStats(nextStats);
-    setLeadsReady(true);
+  const checkHealth = useCallback(async (): Promise<boolean> => {
+    if (services.mode !== "api") {
+      setApiStatus("mock");
+      return true;
+    }
+    setApiStatus("checking");
+    try {
+      const health = await services.system.getHealth();
+      if (health.status === "degraded" || health.database === "down") {
+        setApiStatus("degraded");
+        return false;
+      }
+      setApiStatus("live");
+      return true;
+    } catch {
+      setApiStatus("offline");
+      return false;
+    }
   }, [services]);
 
+  // Listen for API offline events from httpClient
+  useEffect(() => {
+    if (services.mode !== "api") return;
+    return subscribeApiEvents((event) => {
+      if (event.type === "offline") {
+        setApiStatus("offline");
+      }
+    });
+  }, [services]);
+
+  // Load listings + health check via service adapters
   useEffect(() => {
     let active = true;
-    services.listings.list({ page: 1, pageSize: 50 }).then((res) => {
-      if (active) setAllListings(res.items);
-    });
-    refreshLeadsAndStats();
+    if (services.mode === "api") {
+      void checkHealth();
+    }
+    services.listings
+      .list({ page: 1, pageSize: 50 })
+      .then((res) => {
+        if (active) setAllListings(res.items);
+      })
+      .catch(() => {
+        if (active && services.mode === "api") setApiStatus("offline");
+      });
     return () => {
       active = false;
     };
-  }, [services, refreshLeadsAndStats]);
+  }, [services, checkHealth]);
+
+  // Load leads + stats only when authorized (prevents spurious 401/403 in JWT mode)
+  const refreshLeadsAndStats = useCallback(async () => {
+    if (!canReadCrm) {
+      setLeads([]);
+      setStats(EMPTY_STATS);
+      setLeadsReady(true);
+      return;
+    }
+    try {
+      const [leadRes, nextStats] = await Promise.all([
+        services.leads.list({ page: 1, pageSize: 100 }),
+        services.stats.getDashboardStats(),
+      ]);
+      setLeads(leadRes.items);
+      setStats(nextStats);
+      setLeadsReady(true);
+    } catch (err) {
+      if (err instanceof HttpApiError && (err.isUnauthorized || err.isForbidden)) {
+        setLeads([]);
+        setStats(EMPTY_STATS);
+      } else if (services.mode === "api") {
+        setApiStatus("offline");
+      }
+      setLeadsReady(true);
+    }
+  }, [services, canReadCrm]);
+
+  useEffect(() => {
+    void refreshLeadsAndStats();
+  }, [refreshLeadsAndStats]);
+
+  const retryConnection = useCallback(async (): Promise<boolean> => {
+    const ok = await checkHealth();
+    if (ok) {
+      try {
+        const res = await services.listings.list({ page: 1, pageSize: 50 });
+        setAllListings(res.items);
+      } catch {
+        // Keep previous state
+      }
+      await refreshLeadsAndStats();
+      showToast({
+        title: "Back online — connected to Live API",
+        tone: "success",
+        durationMs: 2800,
+      });
+    }
+    return ok;
+  }, [checkHealth, services, refreshLeadsAndStats, showToast]);
 
   const createLead = useCallback(
     async (payload: CreateLeadRequest) => {
       const created = await services.leads.create(payload);
-      await refreshLeadsAndStats();
+      if (canReadCrm) {
+        await refreshLeadsAndStats();
+      }
       return created;
     },
-    [services, refreshLeadsAndStats],
+    [services, canReadCrm, refreshLeadsAndStats],
   );
 
   const updateLeadStatus = useCallback(
@@ -198,7 +288,6 @@ function AppStateInner({ children }: { children: React.ReactNode }) {
         setStats(computeDashboardStats(next));
         return next;
       });
-      // Re-sync from adapter in case API mode returns server stats
       if (services.mode === "api") {
         await refreshLeadsAndStats();
       }
@@ -269,6 +358,8 @@ function AppStateInner({ children }: { children: React.ReactNode }) {
       value={{
         theme,
         toggleTheme,
+        apiStatus,
+        retryConnection,
         allListings,
         savedIds,
         toggleSaved,

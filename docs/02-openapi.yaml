@@ -1,12 +1,14 @@
 openapi: 3.1.0
 info:
   title: PropFlow AI REST API
-  version: 1.1.0
-  summary: Contract-first API specification for PropFlow AI (Real Estate Search, AI Parser & Agent CRM).
+  version: 2.0.0
+  summary: Contract-first API specification for PropFlow AI Phase 1 (Mock Demo) and Phase 2 (Spring Boot 3 + PostgreSQL + JWT + Assist).
   description: |
-    Unified REST contract (Gate 1 APPROVED 2026-12-30) shared between the Phase 1
-    Mock/localStorage adapter (Demo Mode + rule-based PropFlow Assist) and the
-    Phase 2 Backend (Spring Boot 3 + PostgreSQL + Docker Compose + JWT + LLM Function Calling).
+    Unified REST contract (v2.0.0 — Phase 2 backend upgrade, 100% backward-compatible with Phase 1 Mock/localStorage adapters).
+    - Phase 1 static demo is live on Cloudflare Pages (https://propflow-ai.pages.dev) with Demo Mode and rule-based PropFlow Assist.
+    - Phase 2 Backend uses Spring Boot 3 (Java 21), PostgreSQL 16, Flyway, Spring Security JWT (BearerAuth),
+      CORS allowlist (localhost:3000, 127.0.0.1:4173, https://propflow-ai.pages.dev, https://*.propflow-ai.pages.dev),
+      and server-side AI Search / Assist rule-based fallback with optional LLM Function Calling hook (LLM_API_KEY).
     All sample addresses, listings, and agent profiles are 100% original and fictional.
   contact:
     name: PropFlow AI Portfolio Team
@@ -15,41 +17,130 @@ info:
     identifier: MIT
 
 servers:
+  - url: http://localhost:8080/api/v1
+    description: Local Phase 2 Spring Boot 3 API (Docker Compose)
   - url: http://localhost:3000/api/v1
     description: Local Next.js / mock API server
   - url: https://api.propflow-ai.example/api/v1
-    description: Future Phase 2 Backend API (TBD)
+    description: Future public Phase 2 Backend API (TBD)
 
 tags:
   - name: System
-    description: Service health and runtime mode checks
+    description: Service health, runtime adapter mode, database status, and AI mode checks
+  - name: Auth
+    description: JWT authentication for sandbox/production Buyer and Agent accounts
   - name: Listings
     description: Property search, filtering, sorting, pagination, and detail retrieval
   - name: AI Search
     description: Natural-language query parsing into structured search filters
+  - name: Assist
+    description: PropFlow Assist conversational endpoint (search, advise on listing, schedule tour, fallback)
   - name: Leads
-    description: Buyer tour requests and Agent CRM pipeline management
+    description: Buyer tour requests (public POST) and Agent CRM pipeline management (ROLE_AGENT / ROLE_ADMIN)
   - name: Dashboard
-    description: Aggregated Agent CRM KPI metrics and source breakdown
+    description: Aggregated Agent CRM KPI metrics and source breakdown (ROLE_AGENT / ROLE_ADMIN)
 
 paths:
   /health:
     get:
       tags: [System]
       operationId: getHealth
-      summary: Check API health and active data adapter mode
+      summary: Check API health, active data adapter mode, database status, and AI mode
+      security: []
       responses:
         '200':
-          description: Service is healthy
+          description: Service is healthy or degraded
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
+              examples:
+                phase2Api:
+                  summary: Phase 2 Spring Boot 3 API + PostgreSQL
+                  value:
+                    status: ok
+                    version: 2.0.0
+                    adapterMode: api
+                    database: up
+                    llmMode: RULE_BASED
+                    timestamp: '2026-12-31T01:30:00Z'
+                phase1Mock:
+                  summary: Phase 1 static mock adapter (backward-compatible)
+                  value:
+                    status: ok
+                    version: 1.1.0
+                    adapterMode: mock
+                    timestamp: '2026-12-30T12:17:00Z'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Authenticate with email and password to obtain a JWT access token
+      description: |
+        Public endpoint. Verifies BCrypt password hash against active user accounts in PostgreSQL.
+        Demo sandbox accounts (buyer@propflow-ai.example / agent@propflow-ai.example) are seeded via env-configured dev passwords only.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: agent@propflow-ai.example
+              password: '<sandbox-dev-password>'
+      responses:
+        '200':
+          description: Authentication successful; returns Bearer JWT and user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthLoginResponse'
               example:
-                status: ok
-                version: 1.0.0
-                adapterMode: mock
-                timestamp: '2026-12-30T12:17:00Z'
+                accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.sample.signature
+                tokenType: Bearer
+                expiresIn: 3600
+                user:
+                  id: usr-agent-001
+                  email: agent@propflow-ai.example
+                  fullName: Hannah Brooks
+                  role: ROLE_AGENT
+                  isActive: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      operationId: getCurrentUser
+      summary: Retrieve the profile of the currently authenticated user
+      description: Accessible to any authenticated role (ROLE_BUYER, ROLE_AGENT, ROLE_ADMIN).
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Authenticated user profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+              example:
+                id: usr-buyer-001
+                email: buyer@propflow-ai.example
+                fullName: Alex Chen
+                role: ROLE_BUYER
+                isActive: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -58,6 +149,7 @@ paths:
       tags: [Listings]
       operationId: listListings
       summary: Search, filter, sort, and paginate property listings
+      security: []
       parameters:
         - name: q
           in: query
@@ -206,6 +298,7 @@ paths:
       tags: [Listings]
       operationId: getListingById
       summary: Retrieve full details for a single listing
+      security: []
       parameters:
         - name: id
           in: path
@@ -270,6 +363,7 @@ paths:
       tags: [AI Search]
       operationId: parseAiSearchQuery
       summary: Parse a natural-language English property query into structured filters
+      security: []
       requestBody:
         required: true
         content:
@@ -319,11 +413,57 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /assist/chat:
+    post:
+      tags: [Assist]
+      operationId: chatWithAssist
+      summary: Send a message to PropFlow Assist (rule-based fallback or optional LLM Function Calling)
+      description: |
+        Public endpoint supporting 3 core intents: SEARCH (returns parsed filters & match summary),
+        ADVISE_LISTING (mortgage estimate + price/sqft comparison vs. city average when activeListingId is supplied),
+        SCHEDULE_TOUR (signals UI to open inline tour lead form submitted via POST /leads with source AI_CHATBOT),
+        plus FALLBACK guidance. Records an entry in search_audit_logs.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistChatRequest'
+            example:
+              message: Analyze this home and estimate my monthly payment
+              activeListingId: lst-aus-001
+      responses:
+        '200':
+          description: Assistant intent classification and reply
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistChatResponse'
+              example:
+                intent: ADVISE_LISTING
+                reply: Estimated monthly payment is about $4,024/mo (20% down, 6.5% APR, 30-year fixed, including tax, insurance, and HOA). At $340/sqft, this home is 13% below the Austin average ($392/sqft). Highlights include backyard, garage, patio, and home office.
+                parsed: null
+                openTourForm: false
+                suggestedListingId: lst-aus-001
+                parserMode: RULE_BASED
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /leads:
     get:
       tags: [Leads]
       operationId: listLeads
       summary: Retrieve CRM leads with optional pipeline and source filtering
+      description: Protected endpoint. Requires ROLE_AGENT or ROLE_ADMIN.
+      security:
+        - BearerAuth: []
       parameters:
         - name: status
           in: query
@@ -383,6 +523,10 @@ paths:
                   hasNextPage: false
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -390,6 +534,8 @@ paths:
       tags: [Leads]
       operationId: createLead
       summary: Submit a new buyer tour request lead
+      description: Public endpoint so prospective buyers can submit tour requests without signing in.
+      security: []
       requestBody:
         required: true
         content:
@@ -442,6 +588,9 @@ paths:
       tags: [Leads]
       operationId: updateLead
       summary: Update CRM lead pipeline status or tour details
+      description: Protected endpoint. Requires ROLE_AGENT or ROLE_ADMIN.
+      security:
+        - BearerAuth: []
       parameters:
         - name: id
           in: path
@@ -485,6 +634,10 @@ paths:
                 updatedAt: '2026-12-30T12:20:00Z'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -497,6 +650,9 @@ paths:
       tags: [Dashboard]
       operationId: getDashboardStats
       summary: Retrieve aggregated Agent CRM KPI metrics and source breakdown
+      description: Protected endpoint. Requires ROLE_AGENT or ROLE_ADMIN.
+      security:
+        - BearerAuth: []
       responses:
         '200':
           description: Current Agent CRM statistics
@@ -541,11 +697,50 @@ paths:
                     count: 1
                     percentage: 12.5
                 generatedAt: '2026-12-30T12:20:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'JWT access token obtained from POST /auth/login. Send as `Authorization: Bearer <token>`.'
+
   responses:
+    Unauthorized:
+      description: Missing, invalid, or expired JWT access token (or invalid login credentials)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorEnvelope'
+          example:
+            error:
+              code: UNAUTHORIZED
+              message: Authentication is required to access this resource.
+              status: 401
+              details: []
+              requestId: req_01jgc9a1m4p0
+              timestamp: '2026-12-31T01:30:00Z'
+    Forbidden:
+      description: Authenticated user lacks the required role for this resource (ROLE_AGENT or ROLE_ADMIN required)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorEnvelope'
+          example:
+            error:
+              code: FORBIDDEN
+              message: You do not have permission to access this resource.
+              status: 403
+              details: []
+              requestId: req_01jgc9a6k9t2
+              timestamp: '2026-12-31T01:30:00Z'
     BadRequest:
       description: Malformed request or invalid query/path parameter
       content:
@@ -638,6 +833,14 @@ components:
       type: string
       enum: [MORNING, AFTERNOON, EVENING]
 
+    AppRole:
+      type: string
+      enum: [ROLE_BUYER, ROLE_AGENT, ROLE_ADMIN]
+
+    AssistIntent:
+      type: string
+      enum: [SEARCH, ADVISE_LISTING, SCHEDULE_TOUR, FALLBACK]
+
     HealthResponse:
       type: object
       additionalProperties: false
@@ -651,9 +854,100 @@ components:
         adapterMode:
           type: string
           enum: [mock, api]
+        database:
+          type: ['string', 'null']
+          enum: [up, down, not_configured, null]
+          description: Optional PostgreSQL connectivity status (Phase 2 API).
+        llmMode:
+          type: ['string', 'null']
+          enum: [RULE_BASED, LLM_API, null]
+          description: Optional active AI parser/assist engine mode (Phase 2 API).
         timestamp:
           type: string
           format: date-time
+
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 160
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 128
+
+    UserProfile:
+      type: object
+      additionalProperties: false
+      required: [id, email, fullName, role, isActive]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        role:
+          $ref: '#/components/schemas/AppRole'
+        isActive:
+          type: boolean
+
+    AuthLoginResponse:
+      type: object
+      additionalProperties: false
+      required: [accessToken, tokenType, expiresIn, user]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          const: Bearer
+        expiresIn:
+          type: integer
+          minimum: 1
+          description: Token lifetime in seconds.
+        user:
+          $ref: '#/components/schemas/UserProfile'
+
+    AssistChatRequest:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+        activeListingId:
+          type: ['string', 'null']
+          description: Optional listing ID currently open in Property Detail modal.
+
+    AssistChatResponse:
+      type: object
+      additionalProperties: false
+      required: [intent, reply, parserMode]
+      properties:
+        intent:
+          $ref: '#/components/schemas/AssistIntent'
+        reply:
+          type: string
+        parsed:
+          anyOf:
+            - $ref: '#/components/schemas/AIParseResult'
+            - type: 'null'
+        openTourForm:
+          type: boolean
+          default: false
+        suggestedListingId:
+          type: ['string', 'null']
+        parserMode:
+          $ref: '#/components/schemas/ParserMode'
 
     PaginationMeta:
       type: object
@@ -1129,12 +1423,12 @@ components:
       properties:
         code:
           type: string
-          enum: [BAD_REQUEST, NOT_FOUND, VALIDATION_ERROR, INTERNAL_ERROR]
+          enum: [BAD_REQUEST, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, VALIDATION_ERROR, INTERNAL_ERROR]
         message:
           type: string
         status:
           type: integer
-          enum: [400, 404, 422, 500]
+          enum: [400, 401, 403, 404, 422, 500]
         details:
           type: array
           items:

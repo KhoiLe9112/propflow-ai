@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AIParseResult, TourTimeSlot } from "@/domain/types";
 import { getFutureDateISO, getLocalTodayISO, type LeadFormErrors, validateLeadForm } from "@/domain/validators";
 import { formatCurrency } from "@/lib/formatters";
+import { getServices } from "@/services";
 import { assistService } from "@/services/assist";
 import { useAuth } from "@/components/auth/AuthContext";
 import { useApp } from "@/components/layout/AppProviders";
@@ -95,11 +96,24 @@ export function PropFlowAssist() {
     setBusy(true);
 
     try {
-      const response = await assistService.handleMessage({
-        message: trimmed,
-        activeListing,
-        allListings,
-      });
+      const services = getServices();
+      const response =
+        services.mode === "api" && services.assist
+          ? await services.assist
+              .chat({ message: trimmed, activeListingId: activeListing?.id ?? null })
+              .then((apiRes) => ({
+                intent: apiRes.intent,
+                reply: apiRes.reply,
+                parsed: apiRes.parsed ?? undefined,
+                openTourForm: apiRes.openTourForm,
+                suggestedListingId: apiRes.suggestedListingId ?? undefined,
+                parserMode: apiRes.parserMode,
+              }))
+          : await assistService.handleMessage({
+              message: trimmed,
+              activeListing,
+              allListings,
+            });
 
       if (response.suggestedListingId) {
         setTourListingId(response.suggestedListingId);
@@ -114,6 +128,26 @@ export function PropFlowAssist() {
         targetListingId: response.suggestedListingId,
       };
       setMessages((prev) => [...prev, botMsg]);
+    } catch {
+      const fallback = await assistService.handleMessage({
+        message: trimmed,
+        activeListing,
+        allListings,
+      });
+      if (fallback.suggestedListingId) {
+        setTourListingId(fallback.suggestedListingId);
+      }
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${Date.now() + 1}`,
+          role: "assistant",
+          text: `${fallback.reply}\n(Note: Live API unreachable — replied with local rule-based fallback.)`,
+          parsed: fallback.parsed,
+          showTourForm: fallback.openTourForm,
+          targetListingId: fallback.suggestedListingId,
+        },
+      ]);
     } finally {
       setBusy(false);
     }
@@ -180,6 +214,12 @@ export function PropFlowAssist() {
           switchDemoRole("AGENT");
           router.push("/crm");
         },
+      });
+    } catch (err) {
+      showToast({
+        title: "Failed to send tour request",
+        description: err instanceof Error ? err.message : "Please try again.",
+        tone: "error",
       });
     } finally {
       tourSubmittingRef.current = false;

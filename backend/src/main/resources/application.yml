@@ -1,0 +1,70 @@
+server:
+  port: ${API_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+    include-exception: false
+
+spring:
+  application:
+    name: propflow-api
+  servlet:
+    multipart:
+      enabled: false
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/propflow}
+    username: ${SPRING_DATASOURCE_USERNAME:propflow}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: always
+
+propflow:
+  version: 2.0.0
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+    issuer: propflow-ai
+  cors:
+    allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:3000,http://127.0.0.1:4173,https://propflow-ai.pages.dev,https://*.propflow-ai.pages.dev}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    trust-proxy: ${RATE_LIMIT_TRUST_PROXY:false}
+    auth-login-per-minute: ${RATE_LIMIT_AUTH_LOGIN_PER_MIN:10}
+    lead-create-per-minute: ${RATE_LIMIT_LEAD_CREATE_PER_MIN:10}
+    ai-per-minute: ${RATE_LIMIT_AI_PER_MIN:30}
+  seed:
+    demo-users-enabled: ${SEED_DEMO_USERS_ENABLED:false}
+    buyer-email: ${SEED_DEMO_BUYER_EMAIL:buyer@propflow-ai.example}
+    buyer-full-name: ${SEED_DEMO_BUYER_NAME:Alex Chen}
+    buyer-password: ${SEED_DEMO_BUYER_PASSWORD:}
+    agent-email: ${SEED_DEMO_AGENT_EMAIL:agent@propflow-ai.example}
+    agent-full-name: ${SEED_DEMO_AGENT_NAME:Hannah Brooks}
+    agent-password: ${SEED_DEMO_AGENT_PASSWORD:}
+  llm:
+    enabled: ${LLM_ENABLED:false}
+    api-key: ${LLM_API_KEY:}
+    provider: ${LLM_PROVIDER:}
+    model: ${LLM_MODEL:}
+    timeout-ms: ${LLM_TIMEOUT_MS:4000}
+
+logging:
+  level:
+    root: INFO
+    com.propflow.api: INFO

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Lora, Plus_Jakarta_Sans } from "next/font/google";
 import { PropFlowAssist } from "@/components/assist/PropFlowAssist";
+import { ConnectionBanner } from "@/components/auth/ConnectionBanner";
+import { LoginModal } from "@/components/auth/LoginModal";
 import { PropertyDetailModal } from "@/components/detail/PropertyDetailModal";
 import { AppFooter } from "@/components/layout/AppFooter";
 import { AppHeader } from "@/components/layout/AppHeader";
@@ -62,9 +64,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col font-body antialiased">
         <AppProviders>
           <AppHeader />
+          <ConnectionBanner />
           <main className="flex-1">{children}</main>
           <AppFooter />
           <PropertyDetailModal />
+          <LoginModal />
           <PropFlowAssist />
         </AppProviders>
       </body>

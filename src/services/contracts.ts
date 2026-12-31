@@ -2,7 +2,10 @@ import type {
   AIParseRequest,
   AIParseResult,
   AppRole,
+  AssistChatRequest,
+  AssistChatResponse,
   AssistIntent,
+  AuthLoginResponse,
   CreateLeadRequest,
   DashboardStats,
   HealthResponse,
@@ -10,8 +13,11 @@ import type {
   LeadQueryParams,
   Listing,
   ListingQueryParams,
+  LoginRequest,
   PaginatedResponse,
+  ParserMode,
   UpdateLeadRequest,
+  UserProfile,
 } from "@/domain/types";
 
 export interface ListingService {
@@ -38,13 +44,36 @@ export interface SystemService {
   getHealth(): Promise<HealthResponse>;
 }
 
+export interface AuthService {
+  login(input: LoginRequest): Promise<AuthLoginResponse>;
+  me(): Promise<UserProfile>;
+}
+
+export interface AssistApiService {
+  chat(input: AssistChatRequest): Promise<AssistChatResponse>;
+}
+
+export type LoginModalReason = "default" | "session_expired" | "switch_agent";
+
 export interface AuthContextValue {
   mode: "demo" | "jwt";
   role: AppRole;
   userLabel: string;
+  user: UserProfile | null;
   isAuthenticated: boolean;
+  authLoading: boolean;
+  authError: string | null;
+  sessionExpired: boolean;
+  loginModalOpen: boolean;
+  loginModalReason: LoginModalReason;
   switchDemoRole(role: Exclude<AppRole, "ADMIN">): void;
   hasRole(allowed: AppRole[]): boolean;
+  signIn(email: string, password: string): Promise<UserProfile>;
+  signOut(options?: { silent?: boolean }): void;
+  openLoginModal(reason?: LoginModalReason): void;
+  closeLoginModal(): void;
+  clearAuthError(): void;
+  dismissSessionExpired(): void;
 }
 
 export interface AssistReply {
@@ -53,6 +82,7 @@ export interface AssistReply {
   parsed?: AIParseResult;
   openTourForm?: boolean;
   suggestedListingId?: string;
+  parserMode?: ParserMode;
 }
 
 export interface AssistService {
@@ -66,8 +96,10 @@ export interface AssistService {
 export interface ServiceRegistry {
   mode: "mock" | "api";
   system: SystemService;
+  auth: AuthService;
   listings: ListingService;
   aiSearch: AiSearchService;
+  assist?: AssistApiService;
   leads: LeadService;
   stats: StatsService;
 }

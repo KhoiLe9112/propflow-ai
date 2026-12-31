@@ -1,7 +1,7 @@
 # PropFlow AI — Kiến trúc Tổng thể & Quy ước Kỹ thuật
 
-> **Trạng thái tài liệu:** **Phase 1 Dev APPROVED (30/12/2026)** — đã đồng bộ **`v1.3.1`** theo code chạy thực tế & QA Phase 1 (`OpenStreetMap` trực tiếp + CSS Dark Mode filter, giữ `MapProvider` pluggable cho CARTO có key / Google Maps Phase 2).  
-> **Phiên bản:** `v1.3.1` · **Ngày:** 2026-12-30 · **Tác giả:** Đệ PM-BA  
+> **Trạng thái tài liệu:** **Phase 1 Live trên Cloudflare Pages · Phase 2 Spec (`feat/phase2-backend`)** — đã đồng bộ **`v2.0.0`** (31/12/2026): chuyển Hosting Phase 1 sang **Cloudflare Pages** (`https://propflow-ai.pages.dev`, đã xóa project Vercel cũ), chốt chiến lược đóng gói Docker multi-stage & kiến trúc Spring Boot 3 `backend/` cho Phase 2.  
+> **Phiên bản:** `v2.0.0` · **Ngày:** 2026-12-31 · **Tác giả:** Đệ PM-BA  
 > **Mục tiêu:** Xây dựng sản phẩm portfolio gốc **PropFlow AI** trên **khung layout & component chủ đạo kế thừa từ `realtor-clone-next`**, đảm bảo 100% thương hiệu, font, ảnh và dữ liệu sạch bản quyền khi deploy công khai đi bid job freelance tiếng Anh trên **Upwork, Freelancer và LinkedIn**.
 
 > [!IMPORTANT]
@@ -10,9 +10,9 @@
 > - **Phân quyền (Phương án A):** Phase 1 dùng **Demo Mode 1-click** (`Buyer ↔ Agent CRM`, không login, gắn nhãn `Demo Mode`, lưu `localStorage`), kèm **interface `AuthContext` / `RoleGuard` tách sẵn** để Phase 2 cắm **Spring Security + JWT (`ROLE_BUYER` / `ROLE_AGENT` / `ROLE_ADMIN`)** mà không viết lại UI.  
 > - **`PropFlow Assist` (Chatbot tư vấn MVP):** **3 tác vụ rule-based** ($0 phí API, không gọi LLM): (1) tìm nhà tự nhiên → `/buy`, (2) tư vấn nhanh căn đang xem (mortgage, giá/sqft so với trung bình khu vực, tiện ích), (3) thu lead trong chat với source **`AI_CHATBOT`**. Phase 2 mới cắm **LLM API + Function Calling** ở Backend (ẩn API key + rate-limit).  
 > - **Bản đồ MVP (Cập nhật `v1.3.1` — 30/12/2026):** **`Leaflet + OpenStreetMap` trực tiếp (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`)** ($0, 0 API key, 0 watermark; dynamic client-only `ssr: false` tương thích Next.js `output: "export"`). Light Mode dùng tile OSM gốc; Dark Mode áp dụng **CSS Dark Mode filter** (`invert` / `hue-rotate` / `brightness` mượt khi `data-theme="dark"`). Attribution bắt buộc **`© OpenStreetMap contributors`** (bố trí thoáng, không bị FAB `PropFlow Assist` che — xem `BUG-08` QA Phase 1). *(Lý do đổi từ CARTO: endpoint công khai của CARTO hiện trả watermark `API KEY REQUIRED carto.com/basemaps/apikey` phát hiện 30/12/2026).* Vẫn giữ lớp trừu tượng **`src/components/map/` (`MapProvider.tsx`, `LeafletMap.tsx`, `PricePin.tsx`)** để cắm **CARTO có API key** hoặc **Google Maps JS API** qua `.env` ở Phase 2 mà không sửa `/buy`.  
-> - **Deploy Phase 1:** **Vercel Hobby** miễn phí (bắt buộc thay ảnh/font/địa chỉ sang tài sản sạch bản quyền trước khi deploy public đi bid job).  
-> - **Backend Phase 2:** **Spring Boot 3 + PostgreSQL + Docker Compose**.  
-> - **Ràng buộc:** Thư mục `realtor-clone-next/` chỉ đọc (**READ-ONLY**). **`Đệ PM-BA` chỉ cập nhật `00-architecture.md` & PRD, không đụng `02-openapi.yaml`, `03-*`, `src/` hay git repo** trong khi `Đệ Dev` triển khai song song.
+> - **Deploy Phase 1 (Cập nhật 31/12/2026):** **Cloudflare Pages** (`https://propflow-ai.pages.dev`, kết nối GitHub auto-deploy từ nhánh `main` và PR preview `https://*.propflow-ai.pages.dev`; thay thế Vercel Hobby vì miễn phí thương mại, không giới hạn băng thông/request static và tốc độ ĐNÁ/VN tốt hơn; đã xóa project Vercel cũ). Toàn bộ ảnh/font/địa chỉ đã sạch bản quyền.  
+> - **Backend Phase 2 (`feat/phase2-backend`):** **Spring Boot 3 (Java 21) + PostgreSQL 16 + Flyway + Spring Security JWT + Docker Compose** (chiến lược build qua multi-stage Dockerfile vì máy local không cài Java/Maven).  
+> - **Ràng buộc:** Thư mục `realtor-clone-next/` chỉ đọc (**READ-ONLY**). Ở bước spec Phase 2, **`Đệ PM-BA` cập nhật `00-architecture.md`, tạo `01-prd/propflow-ai-phase2.md` và nâng cấp `02-openapi.yaml` lên `v2.0.0`**; không sửa `src/`, `backend/`, `docs/03-*`, `README.md` hay chạy `git commit`.
 
 ---
 
@@ -71,7 +71,7 @@ Bảng đối chiếu dựa trên khảo sát trực tiếp (read-only) cấu tr
 ## 3. Kiến trúc Đã Chốt ở Gate 1 (Lộ trình 2 Pha)
 
 > [!IMPORTANT]
-> **Đã chốt bởi Garu (30/12/2026):** Triển khai theo **lộ trình 2 pha** — Phase 1 deploy demo miễn phí nhanh trên **Vercel Hobby** (mock/`localStorage`, Demo Mode, rule-based `PropFlow Assist`, bản đồ **`Leaflet + OpenStreetMap` trực tiếp + CSS Dark Mode filter**), Phase 2 nâng cấp **Spring Boot 3 + PostgreSQL + Docker Compose + Spring Security/JWT + LLM Function Calling** mà không sửa UI components.
+> **Đã chốt bởi Garu (30/12/2026, cập nhật hosting 31/12/2026):** Triển khai theo **lộ trình 2 pha** — Phase 1 deploy demo miễn phí nhanh trên **Cloudflare Pages** (`https://propflow-ai.pages.dev`, mock/`localStorage`, Demo Mode, rule-based `PropFlow Assist`, bản đồ **`Leaflet + OpenStreetMap` trực tiếp + CSS Dark Mode filter**), Phase 2 nâng cấp **Spring Boot 3 (Java 21) + PostgreSQL 16 + Flyway + Docker Compose + Spring Security/JWT + rule-based fallback / LLM Function Calling** mà không sửa UI components.
 
 | Tầng | Phase 1 — Demo Portfolio (ĐÃ CHỐT) | Phase 2 — Production / Java Job Showcase (ĐÃ CHỐT LỘ TRÌNH) |
 |---|---|---|
@@ -80,10 +80,25 @@ Bảng đối chiếu dựa trên khảo sát trực tiếp (read-only) cấu tr
 | **Auth & Phân quyền (Phương án A)** | **Demo Mode** 1-click (`Buyer ↔ Agent CRM`, không login, gắn nhãn `Demo Mode`), tách sẵn interface **`AuthContext` / `RoleGuard`** | **Spring Security + JWT** (`ROLE_BUYER` / `ROLE_AGENT` / `ROLE_ADMIN`), khóa thật `/leads` & `/dashboard/stats`, giữ 2 nút `Try as Buyer` / `Try as Agent` sandbox trên màn Login |
 | **State & Persistence** | React state / URL query params (bộ lọc) + `localStorage` (Leads, Theme, Saved Demo State) | Backend API + JWT (HttpOnly cookie / Bearer token) |
 | **Data Access Layer** | `MockListingAdapter`, `MockLeadAdapter`, `RuleBasedAiSearchAdapter`, `RuleBasedAssistService` | `HttpListingAdapter`, `HttpLeadAdapter`, `HttpAiSearchAdapter` gọi REST API theo `02-openapi.yaml` |
-| **Backend & DB** | Không bắt buộc (zero-cost deploy trên Vercel Hobby) | **Spring Boot 3 + PostgreSQL + Docker Compose** |
-| **AI Search & `PropFlow Assist`** | Client-side **3 tác vụ rule-based** ($0 phí API, zero latency): (1) tìm nhà tự nhiên → `/buy`, (2) tư vấn nhanh căn đang xem, (3) thu lead **`AI_CHATBOT`** trong chat | Endpoint `POST /api/v1/search/ai-parse` & assist backend gọi **LLM API + Function Calling** (giấu API key, rate-limit, fallback về rule-based) |
+| **Backend & DB** | Không bắt buộc (zero-cost deploy trên Cloudflare Pages) | **Spring Boot 3 (Java 21) + PostgreSQL 16 + Flyway + Docker Compose** |
+| **AI Search & `PropFlow Assist`** | Client-side **3 tác vụ rule-based** ($0 phí API, zero latency): (1) tìm nhà tự nhiên → `/buy`, (2) tư vấn nhanh căn đang xem, (3) thu lead **`AI_CHATBOT`** trong chat | Endpoint `POST /api/v1/search/ai-parse` & `POST /api/v1/assist/chat` chạy **rule-based fallback** ($0 phí API), gắn sẵn hook **LLM API + Function Calling** qua env `LLM_API_KEY` (ẩn key, rate-limit, audit log) |
 | **Interactive Map** | **`Leaflet + OpenStreetMap` trực tiếp** (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, $0, 0 API key, 0 watermark; dynamic `ssr: false` cho static export; Dark Mode dùng **CSS filter** `brightness/invert/hue-rotate` khi `data-theme="dark"`; attribution `© OpenStreetMap contributors`; banner fallback khi `tileerror` (`BUG-04`)). *(CARTO public hiện trả watermark `API KEY REQUIRED`)* | Giữ lớp trừu tượng **`MapProvider`** (`src/components/map/`) để cắm **CARTO có API key** hoặc **Google Maps JS API** qua `.env` (vd. `NEXT_PUBLIC_MAP_PROVIDER=carto|google`) mà không sửa màn `/buy` |
-| **Hosting Demo** | **Vercel Hobby** miễn phí (bắt buộc thay ảnh/font/địa chỉ sạch bản quyền trước khi public) | FE (Vercel) + BE/DB (Docker/VPS/Render/Railway) |
+| **Hosting Demo** | **Cloudflare Pages** (`https://propflow-ai.pages.dev`, auto-deploy từ `main`, PR preview `*.propflow-ai.pages.dev`, live HTTP 200) | FE (Cloudflare Pages, giữ tương thích `mock`/`demo`) + BE/DB (`docker-compose.yml` multi-stage, hoặc deploy VPS/Render/Railway sau) |
+
+### Chiến lược Build & Đóng gói Phase 2 (Docker Multi-Stage)
+- **Thực trạng môi trường local (kiểm tra 31/12/2026):** Máy có **Docker CLI `29.2.1`** (daemon chưa bật), **không cài Java/Maven local**.
+- **Quyết định đóng gói bắt buộc:** Toàn bộ `backend/` build và chạy qua **multi-stage Dockerfile** — tuyệt đối không yêu cầu `java`/`mvn` trên máy host:
+  - Stage 1 (Build): **`maven:3.9-eclipse-temurin-21`** — tải dependencies theo cache `pom.xml` trước rồi build JAR (`mvn -B -DskipTests package`, hỗ trợ chạy test trong stage/profile riêng).
+  - Stage 2 (Runtime): **`eclipse-temurin:21-jre-alpine`** — copy JAR, chạy bằng non-root user, cấu hình `HEALTHCHECK` tới `http://localhost:8080/api/v1/health`.
+- **`docker-compose.yml`** tại thư mục gốc `propflow-ai/`:
+  - `postgres` (`postgres:16-alpine`): volume persistent `pgdata`, healthcheck `pg_isready`, port `${POSTGRES_PORT:-5432}:5432`.
+  - `propflow-api`: build từ `./backend`, `depends_on: postgres (condition: service_healthy)`, port `${API_PORT:-8080}:8080`, cấu hình env DB/JWT/CORS/LLM/seed password.
+- **CORS Allowlist chuẩn (Spring Security `CorsConfiguration`):**
+  - `http://localhost:3000` (Next.js dev)
+  - `http://127.0.0.1:4173` (static preview local)
+  - `https://propflow-ai.pages.dev` (production Cloudflare Pages)
+  - `https://*.propflow-ai.pages.dev` (PR preview Cloudflare Pages, cấu hình qua `allowedOriginPatterns`)
+  - Cho phép methods `GET, POST, PUT, PATCH, DELETE, OPTIONS`, headers `Authorization, Content-Type, X-Request-Id`, credentials `true` (hoặc `false` khi chỉ dùng Bearer token; chốt an toàn không dùng wildcard `*` kèm credentials).
 
 ### Sơ đồ Kiến trúc Hướng Adapter (Adapter-Ready)
 
@@ -133,12 +148,37 @@ propflow-ai/
 ├── docs/
 │   ├── 00-architecture.md          # Tài liệu kiến trúc, Template Adaptation Matrix & quy ước (file này)
 │   ├── 01-prd/
-│   │   └── propflow-ai-mvp.md      # PRD, 5 tính năng wow, data model, AC, câu hỏi Gate 1
-│   ├── 02-openapi.yaml             # Hợp đồng REST API OpenAPI 3.1.0
+│   │   ├── propflow-ai-mvp.md      # PRD Phase 1 MVP (ĐÃ PASS Gate 2)
+│   │   └── propflow-ai-phase2.md   # PRD Phase 2 (Backend Spring Boot 3, DB Flyway, JWT RBAC, AC-P2-*)
+│   ├── 02-openapi.yaml             # Hợp đồng REST API OpenAPI 3.1.0 (v2.0.0)
 │   ├── 03-design-tokens.json       # Design tokens v2.0 (warm-editorial, ĐÃ DUYỆT Gate 1)
 │   ├── 03-ui-spec.md               # UI spec v2.0 bám realtor-clone-next (ĐÃ DUYỆT Gate 1)
-│   ├── 03-ui-preview.html          # Preview v2.0 (ĐÃ DUYỆT Gate 1; swap ảnh sạch trước public)
-│   └── 04-qa/                      # (Đệ QA bàn giao) Test Plan / Test Report Gate 2
+│   ├── 03-ui-preview.html          # Preview v2.0 (ĐÃ DUYỆT Gate 1)
+│   └── 04-qa/                      # Test Plan / Test Report (qa-report-phase1.md = GO)
+├── docker-compose.yml              # (Phase 2) Orchestrate postgres:16-alpine + propflow-api
+├── backend/                        # (Phase 2) Spring Boot 3 (Java 21) REST API
+│   ├── Dockerfile                  # Multi-stage: maven:3.9-eclipse-temurin-21 → eclipse-temurin:21-jre-alpine
+│   ├── .dockerignore
+│   ├── pom.xml                     # Spring Web, Data JPA, Security, Validation, Flyway, PostgreSQL, JJWT, springdoc
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/propflow/api/
+│       │   │   ├── PropFlowApiApplication.java
+│       │   │   ├── config/         # SecurityConfig, CorsConfig, ClockConfig, OpenApiConfig
+│       │   │   ├── security/       # JwtTokenProvider, JwtAuthenticationFilter, RestAuthEntryPoint, RestAccessDeniedHandler
+│       │   │   ├── controller/     # Health, Auth, Listing, AiSearch, Assist, Lead, Dashboard
+│       │   │   ├── service/        # Auth, Listing, AiSearch, Assist, Lead, DashboardStats, RuleBasedQueryParser, LlmHook
+│       │   │   ├── repository/     # Spring Data JPA repositories (User, Listing, Lead, SearchAuditLog)
+│       │   │   ├── entity/         # JPA Entities ánh xạ schema Flyway
+│       │   │   ├── dto/            # Java records khớp 1-1 docs/02-openapi.yaml v2.0.0
+│       │   │   └── exception/      # GlobalExceptionHandler (chuẩn ApiErrorEnvelope 400/401/403/404/422/500)
+│       │   └── resources/
+│       │       ├── application.yml
+│       │       └── db/migration/
+│       │           ├── V1__init_schema.sql   # users, listings, leads, search_audit_logs + indexes + FK + checks
+│       │           └── V2__seed_data.sql     # 14 listings + 8 leads + 2 demo users (BCrypt, cảnh báo env dev)
+│       └── test/
+│           └── java/com/propflow/api/        # Unit & WebMvc/Security integration tests (AC-P2-*)
 ├── public/
 │   ├── images/
 │   │   ├── listings/               # Ảnh BĐS sạch bản quyền (Unsplash/Pexels/AI, bắt buộc trước public)
@@ -250,15 +290,18 @@ export interface AssistService {
 ```
 
 ### Quy ước Chuyển đổi sang Backend Thật (Spring Boot 3 + PostgreSQL + Docker Compose)
-1. Thiết lập `NEXT_PUBLIC_DATA_SOURCE=api` và `NEXT_PUBLIC_API_BASE_URL=https://api.example.com/api/v1`.
-2. Backend implement đúng 8 endpoints và cấu trúc lỗi chuẩn trong [02-openapi.yaml](file:///D:/AntigravityTools/propflow-ai/docs/02-openapi.yaml), bảo mật bằng **Spring Security + JWT** (`ROLE_BUYER`, `ROLE_AGENT`, `ROLE_ADMIN`) cho `/leads` và `/dashboard/stats`.
-3. AI/Assist ở Phase 2 gọi **LLM API + Function Calling** phía Backend (ẩn API key, giới hạn rate-limit) cho 3 tool tương ứng: `searchListings`, `adviseOnListing`, `createTourLead(source="AI_CHATBOT")`.
-4. Bảng PostgreSQL tương ứng cho Phase 2:
-   - `listings` (index trên `city`, `price`, `beds`, `baths`, `property_type`, `status`)
-   - `listing_images` (hoặc `JSONB` cho `images` & `amenities`)
-   - `leads` (FK `listing_id → listings.id`, enum/check trên `status` & `source` gồm `AI_CHATBOT`, index `status`, `created_at`)
-   - `search_audit_logs` (tùy chọn cho LLM parser metrics)
-5. Đóng gói `docker-compose.yml` gồm `postgres:16-alpine` + `propflow-api` (Spring Boot 3, Java 21, Flyway migration).
+1. Thiết lập `NEXT_PUBLIC_DATA_SOURCE=api`, `NEXT_PUBLIC_AUTH_MODE=jwt` và `NEXT_PUBLIC_API_BASE_URL=http://localhost:8080/api/v1` (production đặt URL BE tương ứng). Giữ nguyên `mock`/`demo` cho bản static **Cloudflare Pages** (`https://propflow-ai.pages.dev`).
+2. Backend implement đúng **11 endpoints** và cấu trúc lỗi chuẩn (`400/401/403/404/422/500`) trong [02-openapi.yaml](file:///D:/AntigravityTools/propflow-ai/docs/02-openapi.yaml) (`v2.0.0`), bảo mật bằng **Spring Security + JWT** (`BearerAuth`):
+   - Public: `GET /health`, `GET /listings`, `GET /listings/{id}`, `POST /search/ai-parse`, `POST /assist/chat`, `POST /leads`, `POST /auth/login`.
+   - Mọi role đã đăng nhập: `GET /auth/me`.
+   - Yêu cầu `ROLE_AGENT` / `ROLE_ADMIN`: `GET /leads`, `PATCH /leads/{id}`, `GET /dashboard/stats`.
+3. AI/Assist ở Phase 2 mặc định chạy **rule-based fallback** ($0 phí API, deterministic) và gắn sẵn hook gọi **LLM API + Function Calling** phía Backend qua env `LLM_API_KEY` (ẩn API key, timeout/fallback về rule-based, ghi audit log).
+4. Bảng PostgreSQL quản lý bằng **Flyway** (`V1__init_schema.sql`, `V2__seed_data.sql` — chi tiết tại [propflow-ai-phase2.md](file:///D:/AntigravityTools/propflow-ai/docs/01-prd/propflow-ai-phase2.md)):
+   - `users` (unique `email`, `password_hash` BCrypt, `role` check `ROLE_BUYER|ROLE_AGENT|ROLE_ADMIN`)
+   - `listings` (`amenities` & `images` dạng `JSONB`, index `city`, `price`, `beds`, `baths`, `property_type`, `status`)
+   - `leads` (FK `listing_id → listings.id`, check `status` & `source` gồm `AI_CHATBOT`, index `status`, `source`, `created_at`)
+   - `search_audit_logs` (theo dõi `AI_SEARCH` / `AI_CHATBOT`, `parser_mode`, `fallback_used`, `latency_ms`)
+5. Đóng gói `docker-compose.yml` gồm `postgres:16-alpine` + `propflow-api` (multi-stage Dockerfile: `maven:3.9-eclipse-temurin-21` → `eclipse-temurin:21-jre-alpine`, healthcheck tự động).
 
 ---
 
@@ -293,9 +336,10 @@ flowchart LR
   G2 --> DEP["Deploy Demo\n& Portfolio Showcase"]
 ```
 
-- **Gate 1 (ĐÃ DUYỆT 30/12/2026) → Phase 1 Dev & Đồng bộ `v1.3.1` (30/12/2026):** Đã khóa `00-architecture.md` (`v1.3.1`), `01-prd/propflow-ai-mvp.md` (`v1.3.1`), `02-openapi.yaml` (PM-BA) + `03-design-tokens.json`, `03-ui-spec.md`, `03-ui-preview.html` v2.0 (UI). **Cập nhật `v1.3.1`:** đồng bộ tile mặc định Phase 1 sang **`OpenStreetMap` trực tiếp (`tile.openstreetmap.org`) + CSS Dark Mode filter** (do CARTO public hiện trả watermark `API KEY REQUIRED`), giữ `MapProvider` pluggable cho CARTO có key / Google Maps Phase 2. Lưu ý `02-openapi.yaml` và `03-*` giữ nguyên không chỉnh sửa ở lần cập nhật này (`03-ui-preview.html` là prototype Gate 1 cũ dùng bản đồ SVG/CSS; bản app thật ở `src/` bám theo `Leaflet + OpenStreetMap` trực tiếp).
-- **Dev (ĐANG TRIỂN KHAI):** Tuân thủ OpenAPI contract, không hardcoded secrets, giữ tách lớp adapter dữ liệu (`services/adapters/`) và adapter bản đồ (`components/map/`). Triển khai trên nhánh `feat/phase1-mvp` (theo `feat/dev-*`).
-- **QA + Code Review:** `Đệ QA` chạy kiểm tra toàn bộ AC (`AC-*`), responsive `390px`, Light/Dark mode, biên dữ liệu; kèm bằng chứng screenshot/log.
+- **Phase 1 — Gate 1 → Gate 2 (HOÀN TẤT & LIVE 31/12/2026):** Đã merge `feat/phase1-mvp` → `main` (`6c889ce`, `Signed-off-by: Khoi Le`), QA Phase 1 đạt **`GO`** (23/23 AC, `BUG-01..12` fixed) tại [qa-report-phase1.md](file:///D:/AntigravityTools/propflow-ai/docs/04-qa/qa-report-phase1.md). Đã deploy **Cloudflare Pages** live HTTP `200` tại `https://propflow-ai.pages.dev` (cập nhật README `c0ad016`) và xóa hẳn project Vercel cũ.
+- **Phase 2 — Spec & Design (ĐANG TRIỂN KHAI trên `feat/phase2-backend`):** `Đệ PM-BA` khóa `00-architecture.md` (`v2.0.0`), `01-prd/propflow-ai-phase2.md` và `02-openapi.yaml` (`v2.0.0`); `Đệ UI` đặc tả màn Login/Sandbox (`Try as Buyer` / `Try as Agent`), badge kết nối API & màn lỗi `401`/`403`/offline.
+- **Dev (Phase 2 tiếp theo):** Dựng `backend/` Spring Boot 3 (Java 21) + `docker-compose.yml` multi-stage + Flyway + Spring Security JWT + Assist rule-based fallback & hook LLM, sau đó nối `HttpAdapters` phía FE (giữ nguyên tương thích ngược `mock`/`demo`).
+- **QA + Code Review:** `Đệ QA` chạy kiểm tra toàn bộ `AC-P2-*` (Auth/JWT, RBAC 401/403, persistence, AI/Assist fallback, CORS, FE mock regression), responsive `390px`, Light/Dark mode kèm bằng chứng log/screenshot.
 - **Gate 2:** `Đệ PM-BA` chỉ duyệt merge vào `main` khi đủ:
   - Toàn bộ AC P0/P1 ở trạng thái **PASS** bởi `Đệ QA`.
   - `npm run lint`, `npx tsc --noEmit`, `npm run build` đạt **0 lỗi**.

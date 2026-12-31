@@ -1,4 +1,5 @@
 import { createHttpServiceRegistry } from "@/services/adapters/http/httpAdapters";
+import { HttpApiError } from "@/services/adapters/http/httpClient";
 import { MockLeadAdapter } from "@/services/adapters/mock/mockLeadAdapter";
 import { MockListingAdapter } from "@/services/adapters/mock/mockListingAdapter";
 import { MockStatsAdapter } from "@/services/adapters/mock/mockStatsAdapter";
@@ -15,6 +16,20 @@ function createMockRegistry(): ServiceRegistry {
         adapterMode: "mock",
         timestamp: new Date().toISOString(),
       }),
+    },
+    auth: {
+      login: async () => {
+        throw new HttpApiError(
+          "API unreachable — try Demo Mode",
+          503,
+          "INTERNAL_ERROR",
+          undefined,
+          { isNetworkError: true },
+        );
+      },
+      me: async () => {
+        throw new HttpApiError("Authentication is required to access this resource.", 401, "UNAUTHORIZED");
+      },
     },
     listings: new MockListingAdapter(),
     aiSearch: new RuleBasedAiSearchAdapter(),

@@ -25,13 +25,53 @@ export type TourTimeSlot = "MORNING" | "AFTERNOON" | "EVENING";
 
 export type AppRole = "BUYER" | "AGENT" | "ADMIN";
 
+export type BackendRole = "ROLE_BUYER" | "ROLE_AGENT" | "ROLE_ADMIN";
+
 export type AssistIntent = "SEARCH" | "ADVISE_LISTING" | "SCHEDULE_TOUR" | "FALLBACK";
+
+export type ApiConnectionStatus = "mock" | "checking" | "live" | "degraded" | "offline";
 
 export interface HealthResponse {
   status: "ok" | "degraded";
   version: string;
   adapterMode: "mock" | "api";
+  database?: "up" | "down" | "not_configured" | null;
+  llmMode?: ParserMode | null;
   timestamp: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  fullName: string;
+  role: BackendRole;
+  isActive: boolean;
+}
+
+export interface AuthLoginResponse {
+  accessToken: string;
+  tokenType: "Bearer";
+  expiresIn: number;
+  user: UserProfile;
+}
+
+export interface AssistChatRequest {
+  message: string;
+  activeListingId?: string | null;
+}
+
+export interface AssistChatResponse {
+  intent: AssistIntent;
+  reply: string;
+  parsed?: AIParseResult | null;
+  openTourForm?: boolean;
+  suggestedListingId?: string | null;
+  parserMode: ParserMode;
 }
 
 export interface PaginationMeta {
@@ -217,9 +257,15 @@ export interface ApiErrorDetail {
 }
 
 export interface ApiErrorPayload {
-  code: "BAD_REQUEST" | "NOT_FOUND" | "VALIDATION_ERROR" | "INTERNAL_ERROR";
+  code:
+    | "BAD_REQUEST"
+    | "UNAUTHORIZED"
+    | "FORBIDDEN"
+    | "NOT_FOUND"
+    | "VALIDATION_ERROR"
+    | "INTERNAL_ERROR";
   message: string;
-  status: 400 | 404 | 422 | 500;
+  status: 400 | 401 | 403 | 404 | 422 | 500;
   details: ApiErrorDetail[];
   requestId: string;
   timestamp: string;
