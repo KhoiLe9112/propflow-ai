@@ -2,7 +2,9 @@
 
 **Modern real estate marketplace portfolio** built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS**, featuring **natural-language AI property search**, **real Leaflet + OpenStreetMap / CARTO interactive maps**, a **real-time mortgage calculator**, a **rule-based PropFlow Assist chatbot**, and a unified **Agent CRM workspace**.
 
-Designed with an **adapter-ready REST architecture** aligned to an OpenAPI 3.1 contract so the Phase 1 static demo (Vercel Hobby, zero API cost) upgrades seamlessly to **Phase 2: Spring Boot 3 + PostgreSQL + Docker Compose + Spring Security JWT + Backend LLM Function Calling** without rewriting UI components.
+**Live Demo:** **[https://propflow-ai.pages.dev](https://propflow-ai.pages.dev)** *(Cloudflare Pages, auto-deployed from `main`)*
+
+Designed with an **adapter-ready REST architecture** aligned to an OpenAPI 3.1 contract so the Phase 1 static demo (Cloudflare Pages, zero API cost) upgrades seamlessly to **Phase 2: Spring Boot 3 + PostgreSQL + Docker Compose + Spring Security JWT + Backend LLM Function Calling** without rewriting UI components.
 
 ---
 
@@ -37,6 +39,7 @@ Designed with an **adapter-ready REST architecture** aligned to an OpenAPI 3.1 c
 - **Icons:** `lucide-react`
 - **Maps:** `leaflet` + OpenStreetMap contributors / CARTO Basemaps ($0, no API key)
 - **Persistence (Phase 1):** Browser `localStorage` via `MockAdapters` (graceful in-memory fallback)
+- **Hosting (Phase 1):** Cloudflare Pages (free tier, static export `out/`, commercial-safe, unlimited static bandwidth/requests)
 
 ---
 
@@ -110,5 +113,5 @@ Copy `.env.example` to `.env.local` to configure future adapters:
 ## License & Asset Attribution
 
 - Photography in `public/images/listings/` is sourced from **Unsplash** under the Unsplash License (see [public/images/attribution.md](public/images/attribution.md)).
-- Map tiles &copy; **OpenStreetMap contributors** &copy; **CARTO**.
+- Map tiles &copy; **OpenStreetMap contributors** (CARTO endpoint optional with API key).
 - Fonts (`Lora`, `Plus Jakarta Sans`, `Inter`) under SIL Open Font License.
