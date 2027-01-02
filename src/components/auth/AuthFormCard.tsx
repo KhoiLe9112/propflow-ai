@@ -21,7 +21,7 @@ import { useApp } from "@/components/layout/AppProviders";
 import { cn } from "@/lib/formatters";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL || "https://propflow-ai.pages.dev";
+const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL?.trim() || "";
 const SANDBOX_ENABLED = process.env.NEXT_PUBLIC_ENABLE_SANDBOX_LOGIN === "true";
 const SANDBOX_BUYER_EMAIL = process.env.NEXT_PUBLIC_SANDBOX_BUYER_EMAIL || "";
 const SANDBOX_BUYER_PASSWORD = process.env.NEXT_PUBLIC_SANDBOX_BUYER_PASSWORD || "";
@@ -213,7 +213,7 @@ export function AuthFormCard({
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{authError}</p>
-            {isOfflineAlert && (
+            {isOfflineAlert && DEMO_URL && (
               <a
                 href={DEMO_URL}
                 target="_blank"

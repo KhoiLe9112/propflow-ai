@@ -6,7 +6,7 @@ import { useAuth } from "@/components/auth/AuthContext";
 import { useApp } from "@/components/layout/AppProviders";
 import { cn } from "@/lib/formatters";
 
-const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL || "https://propflow-ai.pages.dev";
+const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL?.trim() || "";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080/api/v1";
 
 export function ConnectionBanner() {
@@ -113,15 +113,17 @@ export function ConnectionBanner() {
               )}
               <span>{retrying ? "Checking…" : "Retry Connection"}</span>
             </button>
-            <a
-              href={DEMO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1 rounded-full border border-current/25 px-3 text-xs font-semibold transition hover:bg-card/40"
-            >
-              <span>Use Demo Mode</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
+            {DEMO_URL && (
+              <a
+                href={DEMO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-1 rounded-full border border-current/25 px-3 text-xs font-semibold transition hover:bg-card/40"
+              >
+                <span>Use Demo Mode</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setOfflineDismissed(true)}

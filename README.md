@@ -2,10 +2,10 @@
 
 **Modern real estate marketplace portfolio** built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS**, featuring **natural-language AI property search**, **real Leaflet + OpenStreetMap / CARTO interactive maps**, a **real-time mortgage calculator**, a **rule-based PropFlow Assist chatbot**, and a unified **Agent CRM workspace**.
 
-**Live Demo (Production · Phase 1 Mock):** **[https://propflow-ai.pages.dev](https://propflow-ai.pages.dev)** *(Cloudflare Pages, auto-deployed from `main`)*
-**Full-Stack Preview (Phase 2 API + JWT):** **[https://feat-phase2-backend.propflow-ai.pages.dev](https://feat-phase2-backend.propflow-ai.pages.dev)** *(Cloudflare Pages Preview from `feat/phase2-backend`, backed by Spring Boot 3 + Neon Postgres)*
+**Live Demo (Production · Phase 2 Full-Stack):** **[https://propflow-ai.pages.dev](https://propflow-ai.pages.dev)** *(Cloudflare Pages, auto-deployed from `main`, backed by Spring Boot 3 + Neon Postgres + JWT)*
+**Local Default (Zero-Cost Demo):** Running locally without API env overrides defaults to `mock`/`demo` mode (`$0`, no backend or API keys required).
 
-Designed with an **adapter-ready REST architecture** aligned to an OpenAPI 3.1 contract so the Phase 1 static demo (Cloudflare Pages, zero API cost) upgrades seamlessly to **Phase 2: Spring Boot 3 + PostgreSQL + Docker Compose + Spring Security JWT + Backend LLM Function Calling** without rewriting UI components.
+Designed with an **adapter-ready REST architecture** aligned to an OpenAPI 3.1 contract so **Phase 2: Spring Boot 3 + PostgreSQL + Spring Security JWT** powers Production while local development can still run the zero-cost `mock`/`demo` mode without rewriting UI components.
 
 ---
 
@@ -39,8 +39,8 @@ Designed with an **adapter-ready REST architecture** aligned to an OpenAPI 3.1 c
 - **Typography:** `Lora`, `Plus Jakarta Sans`, `Inter` via `next/font/local` (3 self-hosted Latin variable `.woff2` files in `src/app/fonts/`, SIL OFL 1.1)
 - **Icons:** `lucide-react`
 - **Maps:** `leaflet` + OpenStreetMap contributors / CARTO Basemaps ($0, no API key)
-- **Persistence (Phase 1):** Browser `localStorage` via `MockAdapters` (graceful in-memory fallback)
-- **Hosting (Phase 1):** Cloudflare Pages (free tier, static export `out/`, commercial-safe, unlimited static bandwidth/requests)
+- **Persistence:** Spring Boot 3 + Neon PostgreSQL 17 in Production (local `mock` mode falls back to browser `localStorage` via `MockAdapters`)
+- **Hosting:** Cloudflare Pages (static export `out/`, auto-deployed from `main`) + Railway (Spring Boot 3 API) + Neon (PostgreSQL 17)
 
 ---
 
@@ -86,6 +86,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ### Verification Commands
 
 ```bash
+npm run lint        # ESLint flat config check (non-interactive)
 npm run typecheck   # TypeScript strict check (tsc --noEmit)
 npm run build       # Static export build into out/
 ```
@@ -94,7 +95,7 @@ npm run build       # Static export build into out/
 
 ## Phase 2 Backend, Auth & Security Summary
 
-Implemented on `feat/phase2-backend` in `backend/` and integrated via the frontend HTTP/JWT adapters without breaking Phase 1 `mock`/`demo` defaults:
+Implemented in `backend/` and integrated via the frontend HTTP/JWT adapters powering Production, without breaking local Phase 1 `mock`/`demo` defaults:
 
 - **Backend & Database:** Spring Boot 3.3.6 (Java 21) REST API deployed on Railway, connected to Neon PostgreSQL 17 with Flyway migrations (`V1__init_schema.sql` + `V2__seed_data.sql`: 14 listings, 8 CRM leads).
 - **Auth & RBAC:** Stateless Spring Security JWT (`BearerAuth`) protecting `/api/v1/leads` and `/api/v1/dashboard/stats` for `ROLE_AGENT` / `ROLE_ADMIN` (`RoleGuard` renders sign-in when unauthenticated and `403 · Restricted` for `ROLE_BUYER`).
