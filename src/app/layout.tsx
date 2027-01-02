@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Lora, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { PropFlowAssist } from "@/components/assist/PropFlowAssist";
 import { ConnectionBanner } from "@/components/auth/ConnectionBanner";
 import { LoginModal } from "@/components/auth/LoginModal";
@@ -9,23 +9,26 @@ import { AppHeader } from "@/components/layout/AppHeader";
 import { AppProviders } from "@/components/layout/AppProviders";
 import "./globals.css";
 
-const lora = Lora({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const lora = localFont({
+  src: "./fonts/lora-latin.woff2",
+  weight: "500 700",
+  style: "normal",
   variable: "--font-lora",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+const plusJakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
+  weight: "500 800",
+  style: "normal",
   variable: "--font-jakarta",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "400 700",
+  style: "normal",
   variable: "--font-inter",
   display: "swap",
 });
