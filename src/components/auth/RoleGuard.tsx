@@ -8,6 +8,13 @@ import { AuthFormCard } from "@/components/auth/AuthFormCard";
 import { useAuth } from "@/components/auth/AuthContext";
 import { DemoModeBadge } from "@/components/auth/DemoModeBadge";
 
+const SANDBOX_ENABLED = process.env.NEXT_PUBLIC_ENABLE_SANDBOX_LOGIN === "true";
+const SANDBOX_AGENT_EMAIL = process.env.NEXT_PUBLIC_SANDBOX_AGENT_EMAIL || "";
+const SANDBOX_AGENT_PASSWORD = process.env.NEXT_PUBLIC_SANDBOX_AGENT_PASSWORD || "";
+const AGENT_SANDBOX_READY = Boolean(
+  SANDBOX_ENABLED && SANDBOX_AGENT_EMAIL && SANDBOX_AGENT_PASSWORD,
+);
+
 interface RoleGuardProps {
   allowed: AppRole[];
   children: React.ReactNode;
@@ -105,10 +112,12 @@ export function RoleGuard({ allowed, children }: RoleGuardProps) {
             </Link>
           </div>
 
-          <p className="mt-5 text-[12px] text-ink-muted">
-            Need to test the CRM quickly? Choose &ldquo;Try as Agent&rdquo; in the sign-in dialog
-            for a local sandbox session.
-          </p>
+          {AGENT_SANDBOX_READY && (
+            <p className="mt-5 text-[12px] text-ink-muted">
+              Need to test the CRM quickly? Choose &ldquo;Try as Agent&rdquo; in the sign-in dialog
+              for a local sandbox session.
+            </p>
+          )}
         </div>
       );
     }

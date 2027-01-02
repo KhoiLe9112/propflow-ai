@@ -2,7 +2,8 @@
 
 **Modern real estate marketplace portfolio** built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, and **Tailwind CSS**, featuring **natural-language AI property search**, **real Leaflet + OpenStreetMap / CARTO interactive maps**, a **real-time mortgage calculator**, a **rule-based PropFlow Assist chatbot**, and a unified **Agent CRM workspace**.
 
-**Live Demo:** **[https://propflow-ai.pages.dev](https://propflow-ai.pages.dev)** *(Cloudflare Pages, auto-deployed from `main`)*
+**Live Demo (Production · Phase 1 Mock):** **[https://propflow-ai.pages.dev](https://propflow-ai.pages.dev)** *(Cloudflare Pages, auto-deployed from `main`)*
+**Full-Stack Preview (Phase 2 API + JWT):** **[https://feat-phase2-backend.propflow-ai.pages.dev](https://feat-phase2-backend.propflow-ai.pages.dev)** *(Cloudflare Pages Preview from `feat/phase2-backend`, backed by Spring Boot 3 + Neon Postgres)*
 
 Designed with an **adapter-ready REST architecture** aligned to an OpenAPI 3.1 contract so the Phase 1 static demo (Cloudflare Pages, zero API cost) upgrades seamlessly to **Phase 2: Spring Boot 3 + PostgreSQL + Docker Compose + Spring Security JWT + Backend LLM Function Calling** without rewriting UI components.
 
@@ -35,7 +36,7 @@ Designed with an **adapter-ready REST architecture** aligned to an OpenAPI 3.1 c
 
 - **Framework:** Next.js 15 App Router (`output: "export"`, `images: { unoptimized: true }`)
 - **UI & Styling:** React 19, TypeScript (strict), Tailwind CSS v3, CSS Design Tokens
-- **Typography:** `Lora`, `Plus Jakarta Sans`, `Inter` via `next/font/google` (SIL OFL)
+- **Typography:** `Lora`, `Plus Jakarta Sans`, `Inter` via `next/font/local` (3 self-hosted Latin variable `.woff2` files in `src/app/fonts/`, SIL OFL 1.1)
 - **Icons:** `lucide-react`
 - **Maps:** `leaflet` + OpenStreetMap contributors / CARTO Basemaps ($0, no API key)
 - **Persistence (Phase 1):** Browser `localStorage` via `MockAdapters` (graceful in-memory fallback)
@@ -91,6 +92,17 @@ npm run build       # Static export build into out/
 
 ---
 
+## Phase 2 Backend, Auth & Security Summary
+
+Implemented on `feat/phase2-backend` in `backend/` and integrated via the frontend HTTP/JWT adapters without breaking Phase 1 `mock`/`demo` defaults:
+
+- **Backend & Database:** Spring Boot 3.3.6 (Java 21) REST API deployed on Railway, connected to Neon PostgreSQL 17 with Flyway migrations (`V1__init_schema.sql` + `V2__seed_data.sql`: 14 listings, 8 CRM leads).
+- **Auth & RBAC:** Stateless Spring Security JWT (`BearerAuth`) protecting `/api/v1/leads` and `/api/v1/dashboard/stats` for `ROLE_AGENT` / `ROLE_ADMIN` (`RoleGuard` renders sign-in when unauthenticated and `403 · Restricted` for `ROLE_BUYER`).
+- **Security Hardening:** Rate limiting (`RateLimitFilter`), CRLF-safe request IDs (`RequestIdFilter`), live DB role/active revocation check, anti-enumeration BCrypt dummy check, strict CORS allowlist, explicit security headers, and fail-fast secret configuration.
+- **API Contract:** Full endpoint spec documented in `docs/02-openapi.yaml` (`v2.0.0`).
+
+---
+
 ## Demo Mode & Phase 2 Upgrade Path
 
 Phase 1 runs in **Demo Mode** (`NEXT_PUBLIC_DATA_SOURCE=mock`, `NEXT_PUBLIC_AUTH_MODE=demo`). No backend, database, login, or paid API keys are required. All 14 property listings, coordinates, agents, and 8 CRM leads are fictional sample data.
@@ -98,7 +110,7 @@ Phase 1 runs in **Demo Mode** (`NEXT_PUBLIC_DATA_SOURCE=mock`, `NEXT_PUBLIC_AUTH
 Copy `.env.example` to `.env.local` to configure future adapters:
 
 1. **Spring Boot 3 + PostgreSQL Backend:**
-   - Implement the REST endpoints defined in `docs/02-openapi.yaml` (`v1.1.0`).
+   - Implement the REST endpoints defined in `docs/02-openapi.yaml` (`v2.0.0`).
    - Set `NEXT_PUBLIC_DATA_SOURCE=api` and `NEXT_PUBLIC_API_BASE_URL=https://your-api.example/api/v1`.
 2. **Authentication (Spring Security + JWT):**
    - Set `NEXT_PUBLIC_AUTH_MODE=jwt`.
@@ -114,4 +126,4 @@ Copy `.env.example` to `.env.local` to configure future adapters:
 
 - Photography in `public/images/listings/` is sourced from **Unsplash** under the Unsplash License (see [public/images/attribution.md](public/images/attribution.md)).
 - Map tiles &copy; **OpenStreetMap contributors** (CARTO endpoint optional with API key).
-- Fonts (`Lora`, `Plus Jakarta Sans`, `Inter`) under SIL Open Font License.
+- Fonts (`Lora`, `Plus Jakarta Sans`, `Inter`) self-hosted in `src/app/fonts/` under SIL Open Font License 1.1.

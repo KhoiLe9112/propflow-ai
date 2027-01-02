@@ -1,8 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { ApiStatusBadge } from "@/components/auth/ApiStatusBadge";
+import { useAuth } from "@/components/auth/AuthContext";
 import { DemoModeBadge } from "@/components/auth/DemoModeBadge";
+import { useApp } from "@/components/layout/AppProviders";
 import { Logo } from "@/components/ui/Logo";
 
 export function AppFooter() {
+  const { mode } = useAuth();
+  const { apiStatus } = useApp();
+  const isMockDemo = mode === "demo" && apiStatus === "mock";
+
   return (
     <footer className="border-t border-line bg-card">
       <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6">
@@ -14,7 +23,7 @@ export function AppFooter() {
               interactive Leaflet maps, real-time mortgage modeling, and an Agent CRM pipeline.
             </p>
             <div className="mt-3">
-              <DemoModeBadge />
+              {isMockDemo ? <DemoModeBadge /> : <ApiStatusBadge status={apiStatus} />}
             </div>
           </div>
 
@@ -44,7 +53,11 @@ export function AppFooter() {
             <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
               <li>Next.js 15 App Router · React 19 · TypeScript</li>
               <li>Leaflet + OpenStreetMap basemaps</li>
-              <li>Adapter-ready for Spring Boot 3 + PostgreSQL</li>
+              <li>
+                {isMockDemo
+                  ? "Adapter-ready for Spring Boot 3 + PostgreSQL"
+                  : "Spring Boot 3 + PostgreSQL backend (REST / JWT)"}
+              </li>
               <li>Rule-based AI parser (LLM API upgrade-ready)</li>
             </ul>
           </div>

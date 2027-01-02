@@ -79,7 +79,7 @@ const BROWSE_CATEGORIES: BrowseCategory[] = [
 
 export function HomeView() {
   const router = useRouter();
-  const { switchDemoRole } = useAuth();
+  const { mode, switchDemoRole } = useAuth();
   const {
     allListings,
     savedIds,
@@ -299,7 +299,8 @@ export function HomeView() {
         <div className="grid overflow-hidden rounded-3xl border border-line bg-card shadow-card sm:grid-cols-[1.1fr_0.9fr]">
           <div className="flex flex-col justify-center p-6 sm:p-8">
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-accent-text">
-              <LayoutDashboard className="h-3.5 w-3.5" /> Demo Mode Workspace
+              <LayoutDashboard className="h-3.5 w-3.5" />{" "}
+              {mode === "demo" ? "Demo Mode Workspace" : "Protected Agent Workspace"}
             </span>
             <h3 className="mt-3 font-editorial text-2xl font-semibold text-ink-primary">
               Built for both home buyers and agents
