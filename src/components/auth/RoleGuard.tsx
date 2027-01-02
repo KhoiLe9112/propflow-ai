@@ -2,7 +2,7 @@
 
 import { Loader2, ShieldAlert } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AppRole } from "@/domain/types";
 import { AuthFormCard } from "@/components/auth/AuthFormCard";
 import { useAuth } from "@/components/auth/AuthContext";
@@ -36,10 +36,10 @@ export function RoleGuard({ allowed, children }: RoleGuardProps) {
     hasRole,
     switchDemoRole,
     signOut,
-    openLoginModal,
   } = useAuth();
   const permitted = hasRole(allowed);
   const restrictedHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const [switchAgentRequested, setSwitchAgentRequested] = useState(false);
 
   useEffect(() => {
     if (mode === "jwt" && isAuthenticated && !permitted) {
@@ -60,7 +60,11 @@ export function RoleGuard({ allowed, children }: RoleGuardProps) {
     if (!isAuthenticated) {
       return (
         <div className="flex justify-center py-6 sm:py-10">
-          <AuthFormCard variant="page" />
+          <AuthFormCard
+            variant="page"
+            reason={switchAgentRequested ? "switch_agent" : undefined}
+            onSuccess={() => setSwitchAgentRequested(false)}
+          />
         </div>
       );
     }
@@ -97,8 +101,8 @@ export function RoleGuard({ allowed, children }: RoleGuardProps) {
             <button
               type="button"
               onClick={() => {
+                setSwitchAgentRequested(true);
                 signOut();
-                openLoginModal("switch_agent");
               }}
               className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-[var(--on-primary)] transition hover:bg-primary-hover sm:h-10"
             >

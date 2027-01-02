@@ -33,6 +33,7 @@ export function SafeImage({ src, alt, className, loading = "lazy" }: SafeImagePr
   }
 
   return (
+    // eslint-disable-next-line @next/next/no-img-element -- static export uses native img with onError fallback
     <img
       src={src}
       alt={alt}

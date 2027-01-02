@@ -6,16 +6,20 @@ import com.propflow.api.dto.ApiDtos.ApiErrorPayload;
 import com.propflow.api.security.RequestIdFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.List;
@@ -113,6 +117,31 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }
 
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorEnvelope> handleNoResourceFound(NoResourceFoundException ex) {
+        return notFoundResponse();
+    }
+
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<ApiErrorEnvelope> handleNoHandlerFound(NoHandlerFoundException ex) {
+        return notFoundResponse();
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiErrorEnvelope> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
+        ApiErrorEnvelope body = buildEnvelope(
+                "METHOD_NOT_ALLOWED",
+                "HTTP method is not supported for this endpoint.",
+                HttpStatus.METHOD_NOT_ALLOWED.value(),
+                List.of()
+        );
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED);
+        if (ex.getSupportedHttpMethods() != null && !ex.getSupportedHttpMethods().isEmpty()) {
+            builder.allow(ex.getSupportedHttpMethods().toArray(HttpMethod[]::new));
+        }
+        return builder.body(body);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorEnvelope> handleUnexpected(Exception ex) {
         log.error("Unhandled API exception", ex);
@@ -123,6 +152,16 @@ public class GlobalExceptionHandler {
                 List.of()
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+    }
+
+    private ResponseEntity<ApiErrorEnvelope> notFoundResponse() {
+        ApiErrorEnvelope body = buildEnvelope(
+                "NOT_FOUND",
+                "The requested resource was not found.",
+                HttpStatus.NOT_FOUND.value(),
+                List.of()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     private ApiErrorDetail toDetail(FieldError fe) {

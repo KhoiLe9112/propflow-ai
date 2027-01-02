@@ -173,6 +173,7 @@ export function LeafletMap({
   // Initialize Leaflet map once on client
   useEffect(() => {
     const container = containerRef.current;
+    const markers = markersRef.current;
     if (!container || mapRef.current) return;
 
     const map = L.map(container, {
@@ -270,7 +271,7 @@ export function LeafletMap({
       tile.off("tileerror", handleTileError);
       tile.off("tileload", handleTileLoad);
       map.off("zoomend moveend", handleZoomOrMoveEnd);
-      markersRef.current.clear();
+      markers.clear();
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
